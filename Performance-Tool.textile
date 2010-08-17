@@ -1,4 +1,4 @@
-h4. Introduction
+h2. Introduction
 
 This wiki intends to document how to use the new benchmark tool for Voldemort. This tool should help potential users to get performance numbers and be able to judge whether Voldemort fits their requirement.
 
@@ -6,7 +6,7 @@ The tool currently supports running in either of the following two modes - _remo
 
 The execution of each of the above mentioned modes is broken up into 2 phases - _warm-up_ and _benchmark_ phase. During the _warmup_ phase, we insert arbitrary records into the storage engine / cluster. The _warm-up_ phase is optional and can be ignored if the cluster already has data. We can then run multiple iterations of _benchmark_ phase wherein different mix of operations (delete, read, write, update, plugin operation) can be performed depending on the target application's requirements.
 
-h5. Local Mode
+h3. Local Mode
 
 Let us start by explaining options available for the local mode only
 <pre><code>
@@ -20,7 +20,7 @@ Option               Description
 
 </code></pre>
 
-h5. Remote Mode
+h3. Remote Mode
 
 The following commands allow us to run our tests against an existing store on a remote Voldemort cluster.
 <pre><code>
@@ -33,7 +33,7 @@ Option               Description
 
 </code></pre>
 
-h5. Others
+h3. Others
 
 The following options are applicable to both remote and local mode.
 
@@ -145,7 +145,7 @@ Option                    Description
 This functionality was added to the tool to allow complex single store operations which go beyond read, write, update or delete. For example, we can now do a read, followed by manipulation of the value as one single operation. 
 
 
-h5. Example
+h3. Example
 
 No documentation is complete without an example showing the tool in action. For this example say we intend to benchmark Voldemort for storing profiles of users. A profile is roughly 10 KB and production throughput has been observed to be around 100 profiles/sec.
 
@@ -163,6 +163,7 @@ The overall command would be
                                     --url tcp://prod:6666
                                     --store-name profiles
                                     -r 90 -m 10
+
 </code></pre>
 The result would look as follows. Lines starting with \[reads\] are all figures related the 900000 (90% of million operations) read operation, while \[transactions\] are the ones related to updates.
 <pre><code>
@@ -180,30 +181,26 @@ The result would look as follows. Lines starting with \[reads\] are all figures 
 [transactions]	Median(ms): 6
 [transactions]	95th(ms): 48
 [transactions]	99th(ms): 312
+
 </code></pre>
 
-h5. In Code
+h3. In Code
 
 Some simulations tend to be feature heavy and it gets difficult to maintain the command line options. The solution to this is to incorporate the tool in other programs where we can change the parameters programmatically. This can also help if we intend to run multiple simulations.
 
 The following example helps us draw a plot of median latency versus number of client threads (for read operations only):
-<pre><code>
-Benchmark benchmark = new Benchmark();
+
+<pre><code>Benchmark benchmark = new Benchmark();
+
+// Write to file "latencyVsThreads.txt" which we can use to plot 
+PrintStream outputStream = new PrintStream(new File("latencyVsThreads.txt")); 
+
 Props workLoadProps = new Props();
-
-// Write to file "latencyVsThreads.txt" which we can use to plot
-PrintStream outputStream = new PrintStream(new File("latencyVsThreads.txt"));
-
-// Insert million records during warm-up phase
-workLoadProps.put("record-count", 1000000);
-
-// Run million operations during benchmark phase
-workLoadProps.put("ops-count", 1000000);
-
-// Read intensive program with 95% read and 5% writes with keys being selected using uniform distribution
-workLoadProps.put("r", 95);
-workLoadProps.put("w", 5);
-workLoadProps.put("record-selection", "uniform");
+workLoadProps.put("record-count", 1000000);  // Insert million records during warm-up phase
+workLoadProps.put("ops-count", 1000000); // Run million operations during benchmark phase
+workLoadProps.put("r", 95); // Read intensive program with 95% read ...
+workLoadProps.put("w", 5); // ...and 5% writes ...
+workLoadProps.put("record-selection", "uniform"); // ...with keys being selected using uniform distribution
 
 // Run tool on Voldemort server running on localhost with store-name "read-intensive"
 workLoadProps.put("url", "tcp://localhost:6666");
@@ -228,12 +225,12 @@ for(int threads = 10; threads <= 100; threads += 10) {
 	outputStream.println(VoldemortWrapper.READS_STRING + "\t" + String.valueOf(threads)
 			     + "\t" + result.medianLatency);
     }    
-}
+} 
 
 // Close the benchmark
 benchmark.close();
 </code></pre>
 
-h5. Restrictions
+h3. Restrictions
 
 * The tool currently supports working on a single store only. This may not be helpful in scenarios wherein the target application does multi-store transactions.
