@@ -1,4 +1,4 @@
-Voldemort Rebalancing project aims to provide capability to add/delete nodes, move data around in a running voldemort cluster. The project is aimed to solve the following scenarios without downtime and with minimal impact on online cluster performance
+Voldemort Rebalancing project aims to provide capability to add/delete nodes, move data around in a running voldemort cluster without downtime and with minimal impact on online cluster performance. Few example scenarios where it can be used are
 # Dynamic addition of new nodes to the cluster. 
 # Deletion of nodes from cluster. 
 # Load balancing of data inside a cluster. 
