@@ -73,6 +73,7 @@ h3. Writes
 !http://cs.stanford.edu/people/rsumbaly/images/multidc/writethro.png!
 
 h3. Summary 
+
 As expected an increase in the number of client threads results in an increase in throughput in all cases.
 # <b>Blue Vs Green</b> - This summarizes the hit on throughput we incur by moving to multi-data center without requiring cross data-center semantics. When comparing these two lines / scenarios we see an improvement in throughput in case of reads in a multi-dc environment with zone aware routing when compared to a single-dc. This is counter-intuitive but the cause is overall improvements we made in the pipelining of requests as part of this project. On the other hand for writes, multi-dc with zone routing gives a throughput less than in single-dc for less than 40 threads, after which its throughput increases
 # <b>Red Vs Pink</b> - There are no surprises when comparing these two tests since in case of Naive algorithm (red) some cases may result in request not going across to the other zone. In case of pink, we force the request to block till we receive a remote zone response thereby incurring a minimum latency equivalent to cross-zone latency (Refer "min" column below of Table 1 and 7 to notice this). Thus the throughput is less for a multi-dc environment but with the strong guarantee of having a remote replica.
