@@ -1,33 +1,21 @@
 <h3>Ubuntu Linux 9.04</h3>
 
 You'll need to install
-<pre><code>
-sudo apt-get install libexpat1-dev libboost1.37-dev g++ autoconf automake libtool
-</code></pre>
+<pre><code>sudo apt-get install libexpat1-dev libboost1.37-dev g++ autoconf automake libtool</code></pre>
 
 To build run:
-<pre><code>
-./autogen.sh
+<pre><code>./autogen.sh
 ./configure
 make
-make check
-</code></pre>
+make check</code></pre>
 
 You can generate a sort of slackware-style binary package with:
-<pre><code>
-make tgz
-</code></pre>
+<pre><code>make tgz</code></pre>
 or a source distribution with:
-<pre><code>
-make distcheck
-</code></pre>
+<pre><code>make distcheck</code></pre>
 
 To generate documentation including internal APIs run
-<pre>
-<code>
-make doc-internal
-</code>
-</pre>
+<pre><code>make doc-internal</code></pre>
 
 Otherwise of course all the standard autotools features should work.
 
