@@ -24,10 +24,10 @@ h2. Rebalancing Terminology
 
 The Rebalancing process has three participants during rebalancing. 
 # *Rebalance Controller* : Initiates rebalancing on the cluster by providing a target cluster.xml, can be started on any node which can make socket calls to all nodes in the cluster. 
-# *Stealer Nodes*: Based on the target cluster.xml specified and the current cluster state some nodes will copy data from others , The node which get new data are called *Stealer nodes*. 
+# *Stealer Nodes*:  The node which get new partitions. 
 ** When adding new nodes the new nodes will be the stealer nodes
 ** When doing data load balancing, some nodes from the cluster itself will act as stealer nodes.
-# *Donor Nodes*: The nodes from where the data is copied are called *Donor nodes*. 
+# *Donor Nodes*: The nodes from where the data is copied.
 
 h2. How to start rebalancing
 
