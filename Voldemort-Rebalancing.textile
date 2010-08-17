@@ -38,12 +38,12 @@ h2. How to start rebalancing
 ** If adding new nodes to the cluster, start them with an cluster.xml with empty partition list.
 # Step 3: Start a rebalance Controller. 
 
-bc. bin/voldemort-rebalance-shell.sh  bootstrapURL targetCluster.xml maxParallelRebalancing deleteAfterRebalancing
+bc. bin/voldemort-rebalance.sh --url bootstrapURL --cluster targetCluster.xml  --parallelism maxParallelRebalancing --no-delete
 Arguments:
 bootstrapUrl: bootstrap voldemort server url.(should point to a node in the cluster and not the new nodes)
 targetCluster.xml: The final desired cluster configuration.
 maxParallelRebalancing: maximum parallel transfers to start
-deleteAfterRebalancing: delete data from original nodes after transfering.
+--no-delete: If set, do not delete data from original nodes after transfering.
 
 
 # Step 4 : monitor the output on RebalanceController shell, this should output the rebalancing steps, success/failed information. 
