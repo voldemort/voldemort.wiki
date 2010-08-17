@@ -37,7 +37,9 @@ h2. How to start rebalancing
 # Step 2 : Check all the nodes in the cluster are up and running at the right ports as specified in the target cluster.xml.
 ** If adding new nodes to the cluster, start them with an cluster.xml with empty partition list.
 # Step 3: Start a rebalance Controller. 
+
 bc. bin/voldemort-rebalance-shell.sh bootstrapURL targetCluster.xml maxParallelRebalancing deleteAfterRebalancing
+
 ** Specify a bootstrap URL *This should point to a node in the cluster and not the new node*
 ** Specify a maxParallelRebalancing number, This specifies how many StealerNodes will attempt rebalancing and partition migration in parallel. 
 *** One stealerNode steals from only One donor node at one time. This number can help control impact on performance if adding large number of nodes to the cluster.
