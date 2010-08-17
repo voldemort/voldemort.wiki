@@ -16,7 +16,7 @@ If you're a feature owner, please fill in the boxes with '?' and add any additio
 | EC2 Testing ("Issue 53":http://code.google.com/p/project-voldemort/issues/detail?id=53) | Kirk   | Bhupesh, Jay | Includes @voldemort.utils.SmokeTest@ that performs a basic test of connecting to EC2 | Testing is handled via Hudson's "EC2PerformanceTest":http://test.project-voldemort.com:8080/job/EC2PerformanceTest/lastSuccessfulBuild project |Please see "this wiki page":http://wiki.github.com/kirktrue/voldemort/ec2-testing-infrastructure for more detail |
 | Views | Jay            |needed | yes                    |currently experimental, so no serious integration or performance testing||
 | Interpolation search for RO stores | Jay | Alex | yes | perf tests needed (jay will do it)|  |
-| Large lists/strings in JSON serializer | Jay | Alex | yes | larger compatibility test needed (jay will do it) |  |
+| Large lists/strings in JSON serializer | Jay | Alex | yes | looks good |  |
 | LZF compression | Ismael | Tatu | yes | yes | Tatu did most of the work, I (Ismael) just integrated it |
 | Ruby client (contrib) | Claudio | Peter | ? | Preliminary tests were done and show much better performance than the Python client. | Ported from the Python client library. |
 
