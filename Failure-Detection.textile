@@ -31,9 +31,9 @@ public interface FailureDetector {
 
     public boolean isAvailable(Node node);
 
-    public void recordSuccess(Node node);
+    public void recordSuccess(Node node, long requestTime);
 
-    public void recordException(Node node, UnreachableStoreException e);
+    public void recordException(Node node, long requestTime, UnreachableStoreException e);
 
 }
 </pre>
@@ -112,6 +112,8 @@ As the success ratio threshold continues to exceed the threshold, the node will 
 
 There is also a minimum number of requests that must occur before the success ratio is checked against the threshold. This is to prevent occurrences like 1 failure out of 1 attempt yielding a success ratio of 0%. There is also a threshold interval which means that the success ratio for a given node is only "valid" for a certain period of time, after which it is reset. This prevents scenarios like 100,000,000 successful requests (and thus 100% success threshold) overshadowing a subsequent stream of 10,000,000 failures because this is only 10% of the total and above a given threshold.
 
+Additionally, there are so-called "catastrophic" errors that can occur regarding which the ThresholdFailureDetector will __immediately__ mark the node as unavailable for the current period. These errors are exceptions such as java.net.ConnectException, java.net.UnknownHostException, and java.net.NoRouteToHostException. They can be extended/changed via the appropriate configuration property (failuredetector_catastrophic_error_types).
+
 h4. Configuration
 
 In addition to the common configuration, the ThresholdFailureDetector supports the following optional property:
@@ -120,6 +122,8 @@ In addition to the common configuration, the ThresholdFailureDetector supports t
 * failuredetector_threshold_interval: Millisecond interval for which the threshold is valid; it is "reset" after this period is exceeded
 * failuredetector_threshold_countminimum: Minimum number of requests (successful or otherwise) that must occur before the success ratio is checked against the threshold
 * failuredetector_asyncscan_interval: The number of milliseconds to wait between scans of previously unavailable nodes to check for recovery
+* failuredetector_catastrophic_error_types: List of fully-qualified class names of exception types to be considered as catastrophic
+* failuredetector_request_length_threshold: Maximum length of time a request (get, put, delete, etc.) can take before being considered as an "error"; these will not necessarily mark the node as unavailable immediately, however. They will simply contribute as an error in the "success ratio"
 
 <p/>
 
@@ -128,13 +132,3 @@ h4. JMX
 In addition to the common JMX attributes, the ThresholdFailureDetector adds the following JMX attribute:
 
 * nodeThresholdStats: Each node is listed with its status (available/unavailable) and success percentage
-
-h1. Further Work
-
-Work has been started on providing more integration tests and ensuring that the implementations (particularly the ThresholdFailureDetector) will work and do so optimally. We are leveraging the EC2 test infrastructure to do this. Soon, we can start producing results, comparing the ThresholdFailureDetector with other implementations and chart these results graphically for easier comparison.
-
-Here's a bullet-point list of TODOs that are left:
-
-* Audit error messages, caught exception types for RoutedStore: We need to determine who throws what where. Presently, the FailureDetector's recordException is only invoked on an UnreachableStoreException error. Who generates these and from where? Also, auditing of the error messages surrounding availability of nodes including messages when operations cannot be performed due to an insufficient number of available nodes.
-* Introduce operation time to API: There was a request to use the time that an operation takes to complete and use that as criteria for marking a node as unavailable. For example, we may want to say, 'if a get takes longer than 250ms. more than once in a given time period, the node should be marked as down.'
-* Introduce exception type criteria: The exception type used in the FailureDetector API is UnreachableStoreException, but the 'cause' in the Exception can vary. There was a request to potentially treat different error types differently. If a ConnectException occurs, it's "worse" than a SocketTimeoutException and may call for immediate marking of such a node as unavailable.
