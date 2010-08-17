@@ -6,6 +6,8 @@ If an application needs to support server-side transforms on a store, then it ca
 
 <h2>Proposal 1 </h2>
 
+<b>If server-side transforms are implemented in the following way, the rest of the stores, current StoreClients are untouched. </b>
+
 <h3> View related changes </h3>
 
 Both viewToStore() and storeToView() APIs will take in transforms
@@ -38,9 +40,9 @@ Define a <b>new interface</b> - ViewStorageEngine<K, V, T> with following API ch
 
 The above get(), getAll(), put() APIs will apply the transforms on the values as defined by the storeToView() and viewToStore()  methods in the view. And since there is a different StorageEngine interface for views, it will have to be handled in a special way in internal code
 
-If server-side transforms are implemented in above way, the rest of the stores, current StoreClients are untouched.
-
 <h2>Proposal 2 </h2>
+
+<b>If server-side transforms are implemented in the following way, all the stores AND current StoreClients need to be changed. Since the transforms can only be applied in the presence of a view over a store, all the changes to the stores (except the ViewStorageEngine) and store clients are redundant. </b>
 
 <h3> View related changes </h3>
 
@@ -61,3 +63,15 @@ Change the existing StoreClient<K, V> interface to StoreClient<K, V, T> with fol
 
    * public void put(K key, V value, T transforms);
 </bc>
+
+Make the following API changes to Store<K, V>
+
+<bc>
+    * public List<Versioned<V>> get(K key, T transforms) throws VoldemortException;
+
+    * public Map<K, List<Versioned<V>>> getAll(Iterable<K> keys, Map<K, T> transforms) throws VoldemortException;
+
+    * public void put(K key, Versioned<V> value, T transforms) throws VoldemortException;
+</bc>
+
+Except the ViewStorageEngine, the transforms are useless for all stores/storage engines and Store Clients.
