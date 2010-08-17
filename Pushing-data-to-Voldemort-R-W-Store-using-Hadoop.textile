@@ -85,10 +85,10 @@ public class WordCountMapper extends AbstractRWHadoopStoreBuilderMapper
 
 h4. Stream it
 
-The next step is to run the shell script which generates the store data and begins the streaming over to Voldemort. An important point to remember here is that the Hadoop nodes in your cluster should have their admin client port open in order to communicate with Voldemort. Most of the command line options are self-explanatory and similar to those provided to build the read-only store. For our example, the command line options would be as follows:
+The next step is to run the shell script which generates the store data and begins the streaming over to Voldemort. An important point to remember here is that the Hadoop nodes in your cluster should have their admin client port open in order to communicate with Voldemort. Most of the command line options are self-explanatory. For our example, the command line options would be as follows:
 
 <pre><code>$ bin/hadoop-build-readwrite-store.sh 
-                   --chunksize 1073741824 
+                   --reducerspernode 10
                    --cluster config/single_node_cluster/config/cluster.xml 
                    --input <input-dir> 
                    --mapper voldemort.readwrite.WordCountMapper 
@@ -96,11 +96,11 @@ The next step is to run the shell script which generates the store data and begi
                    --storedefinitions config/single_node_cluster/config/stores.xml 
                    --temp <temp-dir>
                    --storename wordcount
-                   --hadoopnodeid 100
-                   --pushversion 1
+                   --vectornodeid 100
+                   --vectorversion 1
 </code></pre>
 
-In Voldemort we version every K/V pair using "Vector Clocks":http://en.wikipedia.org/wiki/Vector_clock. This helps us in doing conflict resolution if the replicas of a K/V end up with different version. Hence it is essential to version all key/value pairs being inserted correctly. This is the motivation to have the last two options shown above viz. --hadoopnodeid and --pushversion. The --hadoopnodeid is an integer id you would use the represent the entire hadoop machine in the vector. The --pushversion is the version you are pushing to Voldemort. In the above example we are assigning 100 as the hadoop id and have set the push version to 1. It is important to remember that the --hadoopnodeid should not clash with any existing node-id (hence if not mentioned it defaults to num_nodes+1). 
+In Voldemort we version every K/V pair using "Vector Clocks":http://en.wikipedia.org/wiki/Vector_clock. This helps us in doing conflict resolution if the replicas of a K/V end up with different version. Hence it is essential to version all key/value pairs being inserted correctly. This is the motivation to have the last two options shown above viz. --vectornodeid and --vectorversion. The --vectornodeid is an integer id you would use the represent the entire hadoop machine in the vector. By default this would be set to the "master" node for the key i.e. the node onto which the key hashed. The --vectorversion is the version you are pushing to Voldemort. In the above example we are assigning 100 as the hadoop id and have set the push version to 1. This will result in "concurrent vector clocks" which can resolved later as shown in the next step.
 
 h4. Check if it works
 
