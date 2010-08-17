@@ -1,8 +1,7 @@
 Here is some information about creating a new client for Voldemort. Writing a client for a master-free distributed system is definitely more difficult then one that talks only to a centralized server. Nonetheless, we have done what we can to keep it from being too hard. A complete pure-python implementation is only about 300 lines of code, most of which went to xml parsing and protocol buffer object creation..
 
 First, it is worth establishing some terminology:
-<ol>
-<li><i>Routing</i> is what we call the process of delivering a request to the appropriate Voldemort nodes. Routing can be done either on the client side or the server side. If routing is done on the client side the client must calculate the a list of the appropriate servers on which to store or retrieve a given key and then deliver/request the value to/from those nodes. If routing is done on the server side, the client just makes the request to a random node and that node handles the routing of the request. Each request comes with a should_route flag telling whether or not the server is expected to reroute the request.
+<ol><li><i>Routing</i> is what we call the process of delivering a request to the appropriate Voldemort nodes. Routing can be done either on the client side or the server side. If routing is done on the client side the client must calculate the a list of the appropriate servers on which to store or retrieve a given key and then deliver/request the value to/from those nodes. If routing is done on the server side, the client just makes the request to a random node and that node handles the routing of the request. Each request comes with a should_route flag telling whether or not the server is expected to reroute the request.
 </li>
 <li><i>Protocols</i>. Voldemort supports two protocols: HTTP, and bare TCP/IP. Both are used in a very simple manner to pass bytes back and forth. The TCP/IP format consists of size delimited messages and the HTTP format of serialized bytes POST'd to the server. The server support for both protocols is good, but be aware that the HTTP clients in most languages are quite bad and will limit the performance of an HTTP-based implementation.
 </li>
@@ -13,8 +12,7 @@ First, it is worth establishing some terminology:
 The HTTP protocol consists of a series of POST requests to the server from the client.
 
 The socket protocol looks like this:
-<ol>
-<li>client connects to server by opening a socket</li>
+<ol><li>client connects to server by opening a socket</li>
 <li>client sends: &lt;size&gt;&lt;request_bytes&gt;</li>
 <li>client receives: &lt;size&gt;&lt;response_bytes&gt;</li>
 <li>repeat 2 and 3 for many requests</li>
