@@ -44,11 +44,11 @@ h2. How to start rebalancing
 ** Specify a bootstrap URL {color:red}This should point to a node in the cluster and not the new node{color}
 ** Specify a maxParallelRebalancing number, This specifies how many StealerNodes will attempt rebalancing and partition migration in parallel. One stealerNode steals from only One donor node at one time. This number can help control impact on performance if adding large number of nodes to the cluster.
 ** Specify if you want stealerNodes to actually delete data from donorNode after rebalancing succeed, The default behavior is *Not to Delete* data as a precaution measure. 
-bc. test01.example.com
-test02.example.com
 
+@code@
  bin/voldemort-shell.sh bootstrapURL targetCluster.xml maxParallelRebalancing deleteAfterRebalancing(default:false)
-{code}
+@code@
+
 # Step 4 : monitor the output on RebalanceController shell, this should output the rebalancing steps, success/failed information. 
 
 h2. Rebalance lifecycle 
@@ -92,4 +92,5 @@ The trouble spot is when bad things happened and how to correct them if needed. 
 # RebalancingController dies: Rebalancing controller can timeout or die while rebalancing is happening. Since the actual process is still running as Async operation it will not affect it. 
 ** Restarting RebalanceController with same targetCluster.xml  will make sure we will restart the remaining left rebalancing transfers. 
 ** The currentCluster configuration is read from the cluster each time before starting new rebalancing so attempt to give already rebalanced cluster.xml would be a no-op.
-# DonorNode dies : Stealer Node persist rebalancing state before starting actual data transfers, If DonorNode fails during rebalancing, It will wait for some time and attempt again until succeed or maximum number of attempts tried. the settings are 
+# DonorNode dies : Stealer Node persist rebalancing state before starting actual data transfers, If DonorNode fails during rebalancing, It will wait for some time and attempt again until succeed or maximum number of attempts tried. the settings are in VoldemortConfig to control the number of attempts and sleep time.
+# StealerNode dies: The above mentioned process also helps here.
