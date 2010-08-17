@@ -16,7 +16,7 @@ If you're a feature owner, please fill in the boxes with '?' and add any additio
 | Views | Jay            |needed | yes                    |currently experimental, so no serious integration or performance testing||
 | Interpolation search for RO stores | Jay | Alex | yes | perf tests needed (jay will do it)|  |
 | Large lists/strings in JSON serializer | Jay | Alex | yes | larger compatibility test needed (jay will do it) |  |
-| LZF compression | Ismael | ? | ? | ? | ? |
+| LZF compression | Ismael | Tatu | yes | yes | Tatu did most of the work, I (Ismael) just integrated it |
 | Ruby client (contrib) | Claudio | Peter | ? | ? | ? |
 
 h3. Minor changes
@@ -26,3 +26,6 @@ Bug Fixes:
 * Issue 122 (Ismael)
 * Issue 182 (Jorge)
 * Misc. improvements for RO stores (Jay)
+
+Minor enhancements:
+* Issue 168 (Ismael)
