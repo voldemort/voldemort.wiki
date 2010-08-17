@@ -1,4 +1,4 @@
-Here is some information about creating a new client for Voldemort. Writing a client for a master-free distributed system is definitely more difficult then one that talks only to a centralized server. Nonetheless, we have done what we can to keep it from being to hard, and a complete pure-python implementation is only about 300 lines of code, most of which went to xml parsing and protocol buffer object creation..
+Here is some information about creating a new client for Voldemort. Writing a client for a master-free distributed system is definitely more difficult then one that talks only to a centralized server. Nonetheless, we have done what we can to keep it from being too hard. A complete pure-python implementation is only about 300 lines of code, most of which went to xml parsing and protocol buffer object creation..
 
 First, it is worth establishing some terminology:
 <ol>
