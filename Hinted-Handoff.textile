@@ -1,5 +1,3 @@
-h2. What is it
-
 The purpose of Hinted Handoff is to provide an additional  consistency mechanism, allowing consistency to be reached before (or without) read-repair taking place on the key. The idea is to handle transient failures and partitions in situations where performing read repair at the end of the get pipeline is expensive (e.g., across data centers) or where quorums are otherwise unwanted. 
 
 An implementation based on the pipelined routed store (recently merged to voldemort/master) now exists in a separate branch:
