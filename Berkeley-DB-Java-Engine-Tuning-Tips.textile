@@ -68,3 +68,24 @@ Cache: Current size, allocations, and eviction activity.
 3. Visit the Oracle Berkeley DB Java Edition Forums:
 
 http://forums.oracle.com/forums/forum.jspa?forumID=273&start=150
+
+4. Estimate your required BDB cache size....
+
+Use the nice utility included in the java berkeley DB jar file. 
+
+http://www.oracle.com/technology/documentation/berkeley-db/je/java/com/sleepycat/je/util/DbCacheSize.html
+
+Below tells us that we need 26 GB of memory allocated to the BDB cache if we need to keep 20 million entries in cache. 
+
+ $ java -jar je-4.0.92.jar DbCacheSize -records 20000000 -key 20 -data 1000
+
+Inputs: records=20000000 keySize=20 dataSize=1000 nodeMax=128 density=80% overhead=10%
+
+    Cache Size      Btree Size  Description
+--------------  --------------  -----------
+ 1,746,091,324   1,571,482,192  Minimum, internal nodes only  
+ 2,364,425,475   2,127,982,928  Maximum, internal nodes only  
+25,390,535,768  22,851,482,192  Minimum, internal nodes and leaf nodes  
+26,008,869,920  23,407,982,928  Maximum, internal nodes and leaf nodes  
+
+Btree levels: 4
