@@ -17,7 +17,7 @@ If you're a feature owner, please fill in the boxes with '?' and add any additio
 | Interpolation search for RO stores | Jay | Alex | yes | perf tests needed (jay will do it)|  |
 | Large lists/strings in JSON serializer | Jay | Alex | yes | larger compatibility test needed (jay will do it) |  |
 | LZF compression | Ismael | Tatu | yes | yes | Tatu did most of the work, I (Ismael) just integrated it |
-| Ruby client (contrib) | Claudio | Peter | ? | ? | ? |
+| Ruby client (contrib) | Claudio | Peter | ? | Preliminary tests were done and show much better performance than the Python client. | Ported from the Python client library. |
 
 h3. Minor changes
 
