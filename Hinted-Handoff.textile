@@ -20,20 +20,22 @@ h1. Test plan
 
 There are several things to test out for Hinted Handoff:
 
-# Correct semantics. This is tested through unit tests. *Done*
+# Correct semantics, tested through unit tests. *This has been implemented and passes*
 
-# Transient (a few hours) failures on a real cluster, under realistic load are correctly handed off and restored. The plan is simple:
-start a cluster, start doing a mixed read/write work load (with known values written to known keys), kill a node in the cluster. Keep it down for an hour, bring the node back. Verify that the values written can now be read.
-## There is no significant impact on performance on the other nodes in the cluster
-## When a node is returned and a push of the hints occurs, the pushes shouldn't cause a disrupt to ongoing activity (puts, writes)
+# Transient (a few hours) failures on a real cluster, under realistic load are correctly handed off and restored. Start a cluster, start doing a mixed read/write workload (with known values written to known keys), kill a node in the cluster. Keep it down for an hour, bring the node back.
+## Verify that the values written can now be read (semantic correctness)
+## There should be no significant performance impact on the client
+## There is no significant impact on performance of the live nodes (ones being handed off to) in the cluster
+## When a node is returned and a push of the hints occurs, the pushes shouldn't cause a disrupt to ongoing activity (puts, gets)
 
-# Longer terms (a whole day) failures don't result in unexpected disk fill up or disruptive hand off push operations upon the return of the node.
+# Longer term (a whole day) failures should not result in unexpected disk fill up or disruptive hand off push operations upon the return of the node i.e., a returning node shouldn't get knocked out by the load (might throttling of the push jobs be needed). 
+## Performance of the node handing off the hints should also not be disrupted
 
-# Failures of multiple nodes (for hours) should also not cause a disruption in normal activity. 
+# Failures of multiple nodes (for hours) should also not cause a disruption in normal activity (scalability of handoff) 
 
 h1. Additional implementation work
 
-# Hints should only be handed off to nodes within the same zone. This is simple logic and it should be implemented once the regular logic has been verified to be correct and safe
+# Hints should only be handed off to nodes within the same zone. This is simple logic change and should be implemented once the existing code has been verified to be correct and safe.
 
 # Hinted handoff should be able to handle multi-hour (and if possible, multi-day) network partitions
 
