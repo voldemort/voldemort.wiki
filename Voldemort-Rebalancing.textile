@@ -1,67 +1,93 @@
-Voldemort rebalancing is the numero uno request for Project Voldemort users for a long time, here is the current plan.
+h1. Voldemort Rebalancing
 
-h1. Rebalancing Overall Design
+Voldemort Rebalancing project aims to provide capability to add/delete nodes, move data around in a running voldemort cluster. The project is aimed to solve these scenarios without downtime and with minimal impact on online cluster performance
+# Dynamic addition of new nodes to the cluster. 
+# Deletion of nodes from cluster. 
+# Load balancing of data inside a cluster. 
 
-Voldemort Rebalancing need to handle few things 
-# Load balancing of data
-** New server should get equal share from all other servers in cluster.
-# Should not impact online serving
-** rebalancing will run in background and should be throttled.
-# Rebalancing logic need to handle get()/put()/delete() while doing rebalancing, We are thinking of a "proxy server" model to solve this problem
-** for both get()/put() external requests 
-### New server makes a background redirectGet() call 
-### does a local put() ignoring any ObsoleteVersionExceptions
-### Serve the original get()/put() request as normal.
-** for delete() request 
-### we need to delete it from local store and make sure we dont add it back due to rebalancing.
-###  we should delete it locally and send back an exception 
-# Restrictions
-** Allow only one rebalancing at one time to keep things simple for now. 
+h2. Requirements
+
+These are the requirements for Voldemort rebalancing project.
+# No downtime 
+# No functional impact on client
+# Maintain data consistency guarantees while rebalancing.
+# Minimal and tunable performance impact on the cluster.
+# push button user interface
+
+h1. Rebalancing Process 
+
+h2. Design Choices
+The few main design choices are
+# Only one rebalancing process at one time on the cluster should be running.
+# Partitions to key mapping is not changed during rebalancing instead partitions ownerships (node to partition mapping)
+is changed and entire partitions are migrated across nodes. 
+# User need to create and specify the targetCluster.xml (the final cluster configuration he desires)
+
+h2. Rebalancing Terminology
+
+The Rebalancing process has three participants during rebalancing. 
+# Rebalance Controller : Initiates rebalancing on the cluster by providing a target cluster.xml, can be started on any node which can make socket calls to all nodes in the cluster. 
+# Stealer Nodes: Based on the target cluster.xml specified and the current cluster state some nodes will copy data from others , The node which get new data are called *Stealer nodes*. 
+** When adding new nodes the new nodes will be the stealer nodes
+** When doing data load balancing, some nodes from the cluster itself will act as stealer nodes.
+# Donor Nodes: The nodes from where the data is copied are called *Donor nodes*. 
+
+h2. How to start rebalancing
+
+# Step 0: Make sure cluster is not doing Rebalancing, {color:red}User is responsible for making sure only one rebalancing controller is trying to rebalance at a given time.{color}.
+# Step 1 : Create a target cluster.xml.
+** If adding new nodes, add the new nodes to cluster.xml with intended partition ownerships.
+** If doing data load balancing just change the intended partition ownerships.
+# Step 2 : Check all the nodes in the cluster are up and running at the right ports as specified in the target cluster.xml.
+** If adding new nodes to the cluster, start them with an cluster.xml with empty partition list.
+# Step 3: Start a rebalance Controller. 
+** Specify a bootstrap URL {color:red}This should point to a node in the cluster and not the new node{color}
+** Specify a maxParallelRebalancing number, This specifies how many StealerNodes will attempt rebalancing and partition migration in parallel. One stealerNode steals from only One donor node at one time. This number can help control impact on performance if adding large number of nodes to the cluster.
+** Specify if you want stealerNodes to actually delete data from donorNode after rebalancing succeed, The default behavior is *Not to Delete* data as a precaution measure. 
+{code}
+ bin/voldemort-shell.sh bootstrapURL targetCluster.xml maxParallelRebalancing deleteAfterRebalancing(default:false)
+{code}
+# Step 4 : monitor the output on RebalanceController shell, this should output the rebalancing steps, success/failed information. 
+
+h2. Rebalance lifecycle 
+
+h3. Rebalance Controller lifeCycle.
+
+Rebalance Controller job is to compute what changes need to be made in the cluster, initiates the rebalancing and then wait for their completion. 
+
+# Step 0 : Get the latest cluster state from the cluster using bootstrap URL.
+# Step 1: Create a Rebalancing Cluster plan based on the desired target cluster.xml and the current state of the cluster.
+# Step 2: In parallel (upto maxParallelRebalancing number)
+** Pick a Stealer Node and its RebalancingNodePlan from Rebalancing Cluster plan. 
+** For one donorNode from the RebalancingNodePlan list.
+*** Get the current latest cluster.xml from the cluster.
+*** Create an new updated cluster.xml with partition ownership change from donorNode to stealerNode for desired partitions.
+*** Commit this new cluster.xml changes on the cluster, if failed revert back all nodes to the current cluster.xml.
+*** if commited then send a rebalance request to stealerNode with rebalancing Information (donorNode, partitions ..)
+*** Get the rebalance async operation Id from the stealerNode and wait for its completion. 
+*** Mark success or failure accordingly.
+** Repeat till all DonorNode are attempted.
+# The RebalancingController is done when the entire plan is attempted.
+
+h3. StealerNode Lifecycle
+
+The stealerNode is responsible for doing actual rebalancing and handling all failure scenarios.
+# Step 1: Receives a rebalanceNode request through the AdminClient.
+# Step 2: Check current local state that is not doing rebalancing for any other partition set.
+# Step 3: Fail if is already doing rebalancing with error message
+# Step 4: Starts the rebalancing process as an async operation and return the async Id back to caller.
+
+h3. DonorNode lifecycle
+
+The donorNode has no knowledge for rebalancing at all and keeps behaving normally.
 
 
-h2. Rebalancing Process.
+h2. Understanding Rebalancing Failures
 
-!http://i926.photobucket.com/albums/ad101/bbansal/VoldemortRebalancing.jpg!
+If the rebalance Client log shows no exception/warning. Everything went smoothly and you have a new rebalanced cluster. 
+The trouble spot is when bad things happened and how to correct them if needed. These are the failure scenarios we have considered in the design.
 
-h3. Steps
-
-# Get the rebalancing permit from the cluster.
-** Attempt to set CLUSTER_STATE_KEY to REBALANCING_CLUSTER on all nodes.
-** Fail if not successful on atleast Majority nodes.
-*** metadataStore need to throw exception if CLUSTER_STATE is already REBALANCING_CLUSTER.
-# If succeed in getting permit
-## Set State of new/rebalancing node as REBALANCING_MASTER_SERVER
-## Set the list of all other nodes as REBALANCING_SLAVES_LIST_KEY
-## While REBALANCING_SLAVES_LIST_KEY is not empty 
-### Choose a node at Random from REBALANCING_SLAVES_LIST_KEY 
-### set state on node as REBALANCING_SLAVE_SERVER
-### set partition list to be stolen/donated to the remote node as REBALANCING_PARTITIONS_LIST_KEY. 
-### start fetching/updating
-### if success
-**** remove node from REBALANCING_SLAVES_LIST_KEY
-### if failed
-**** Increment failed count for node and continue.
-**** if failed more than 'x' times throw error in log and remove node from list.
-### repeat
-# Set the state of REBALANCING_MASTER_SERVER back to Normal State
-# Set the cluster State back to NORMAL_CLUSTER. 
-
-h1. Rebalancing Tasks
-
-
-|Task |Details|Issue/Ticket no. |primary contact | Status |
-|Proxy serving  |* Add a new RedirectStore() layer to handle proxy serving
-** get()/put()/delete() calls | |Bhupesh Bansal | Done  |
-|InvalidMetadataRequest |All servers at all times throws an InvalidMetadataException() if they are requested with a key not belonging to them based on current partitioning and routing strategy
- | | | Done  |
-|Gossip protocol |Servers gossip with each other to keep in sync on 
-* cluster.xml
-* stores.xml
-* CLUSTER_STATE
- | | | Not started  |
-|Streaming protocol |For migrating partitions we need to support streaming based protocol.
-* A new AdminClient and AdminServer was added to Voldemort to support
-   streaming and other operations needed by Rebalancing.
- | | | Done  |
-|Rebalancing Process Design |Implement the full rebalancing logic | | | Partially done  |
-|Rebalancing user interface | | | | Not Started  |
+# RebalancingController dies: Rebalancing controller can timeout or die while rebalancing is happening. Since the actual process is still running as Async operation it will not affect it. 
+** Restarting RebalanceController with same targetCluster.xml  will make sure we will restart the remaining left rebalancing transfers. 
+** The currentCluster configuration is read from the cluster each time before starting new rebalancing so attempt to give already rebalanced cluster.xml would be a no-op.
+# DonorNode dies : Stealer Node saves the 
