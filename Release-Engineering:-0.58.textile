@@ -1,5 +1,3 @@
-h1. Release Engineering for the 0.58 (December 15, 2009) Release
-
 h2. Deadlines
 
 The cut off date for new code entering the release is Friday, December 11th, 2009. After this point, a new branch (release-058) will be created  (cut from trunk) and isolated for additional testing and review. 
