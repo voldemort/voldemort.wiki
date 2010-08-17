@@ -1,0 +1,1 @@
+A place for thoughts on improving configuration.
