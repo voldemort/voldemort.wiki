@@ -38,12 +38,14 @@ h2. How to start rebalancing
 ** If adding new nodes to the cluster, start them with an cluster.xml with empty partition list.
 # Step 3: Start a rebalance Controller. 
 
-bc. bin/voldemort-rebalance-shell.sh bootstrapURL targetCluster.xml maxParallelRebalancing deleteAfterRebalancing
+bc. java RebalanceCommandShell bootstrapURL targetCluster.xml maxParallelRebalancing deleteAfterRebalancing
+Arguments:
+bootstrapUrl: bootstrap voldemort server url.(should point to a node in the cluster and not the new nodes)
+targetCluster.xml: The final desired cluster configuration.
+maxParallelRebalancing: maximum parallel transfers to start
+deleteAfterRebalancing: delete data from original nodes after transfering.
 
-** Specify a bootstrap URL *This should point to a node in the cluster and not the new node*
-** Specify a maxParallelRebalancing number, This specifies how many StealerNodes will attempt rebalancing and partition migration in parallel. 
-*** One stealerNode steals from only One donor node at one time. This number can help control impact on performance if adding large number of nodes to the cluster.
-** Specify if you want stealerNodes to actually delete data from donorNode after rebalancing succeed, The default behavior is *Not to Delete* data as a precaution measure. 
+
 # Step 4 : monitor the output on RebalanceController shell, this should output the rebalancing steps, success/failed information. 
 
 h2. Rebalance lifecycle 
