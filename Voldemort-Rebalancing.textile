@@ -90,4 +90,4 @@ The trouble spot is when bad things happened and how to correct them if needed. 
 # RebalancingController dies: Rebalancing controller can timeout or die while rebalancing is happening. Since the actual process is still running as Async operation it will not affect it. 
 ** Restarting RebalanceController with same targetCluster.xml  will make sure we will restart the remaining left rebalancing transfers. 
 ** The currentCluster configuration is read from the cluster each time before starting new rebalancing so attempt to give already rebalanced cluster.xml would be a no-op.
-# DonorNode dies : Stealer Node saves the 
+# DonorNode dies : Stealer Node persist rebalancing state before starting actual data transfers, If DonorNode fails during rebalancing, It will wait for some time and attempt again until succeed or maximum number of attempts tried. the settings are 
