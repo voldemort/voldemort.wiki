@@ -18,14 +18,6 @@ A minimal implementation must allow the client to provide the ability to deal wi
 
 The network protocol is pluggable so a slightly more difficult implementation could add both a network protocol and a client (say in a language not well supported by protocol buffers).
 
-<h3>Geographical Data Distribution</h3>
-
-One thing key-value stores are good at is supporting data that is geographically distributed. The versioning mechanism in Voldemort is specifically designed to allow writes to occur in geographically disparate locations and be merged without data loss.
-
-This project would involve adding a location key to the metadata stored about each node in the cluster, and implementing a new routing strategy that made intelligent distance-aware decisions about which nodes it chose to route to. The programming portion of this project is not that large, mostly just implementing a function that maps from keys to voldemort nodes and updating the configuration. However the algorithm design and verification portion are more substantial since the goal is to have a strategy that will efficiently distribute data with all routing decisions being made locally.
-
-A full implementation would come with tests that add artificial timeouts and test correct routing decisions. An excellent implementation would also come with an Amazon EC2 test that ran in multiple EC2 availability regions (i.e. in actual geographically distributed data centers).
-
 <h3>Operational Interface</h3>
 
 One of the primary problems for a practical distributed system is knowing the state of the system. Voldemort has a rudimentary GUI that provides basic information. This project would be to make a first rate management GUI and corresponding control functionality to be able to know the performance and availability of each node in the system as well as perform basic operations such as starting and stopping nodes (or the whole cluster), performing queries, etc.
@@ -37,11 +29,3 @@ Part of this project would be providing remote access to the administrative func
 Voldemort comes with a very simple text shell. A better way to build such a thing is to fully integrate a language with an interpreter and provide a set of predefined administrative commands as functions in the shell. Scala has a flexible syntax and integrates easily with Java so it would be a good choice for such a shell.
 
 Part of this project would be providing the administrative commands that the shell could invoke. Some of the basic administrative functionality could be shared with the Operational Interface project.
-
-<h3>Export Data to Hadoop</h3>
-
-Voldemort is an online system for performing simple, low-latency queries at high volume. But a common need is to do data analytics across all the data in the system. This is something best done in a first-rate batch processing system like Hadoop. This project would be to build a MapReduce job that streams data into Hadoop (say by mapping over data partitions and having each mapper stream in the data from the given partition). Data reconciliation of data versions would need to be done so that the Hadoop cluster ends up with only the reconciled version of each key. A first rate implementation might give a second job for aiding data processing in the appropriate serialization format used by the Voldemort store.
-
-Depending on the implementation strategy this could be integrated with the subscription mechanism project given above.
-
-Since Voldemort is an online system it is important that the streaming data transfer does not impact the performance of the system too severely (it may need some throttling).
