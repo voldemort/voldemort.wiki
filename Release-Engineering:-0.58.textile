@@ -14,7 +14,7 @@ If you're a feature owner, please fill in the boxes with '?' and add any additio
 
 {background:#ddd}.|Feature|Owner(s)|Code Reviewed By|Unit Testing|Integration/Performance Testing|Comments|
 |Admin/Streaming APIs| Alex |Jay, Bhupesh| Complete | Preliminary performance tests complete. It's clear that when disk order doesn't match key order, the performance degrades. Presently doing profiling to ensure there are no other bottlenecks. | Adds support for updating/retrieving metadata, streaming keys and entries from/to servers, deleting entries on servers, providing Java classes as filters for streaming/deletion. |
-| EC2 Testing ("Issue 53":http://code.google.com/p/project-voldemort/issues/detail?id=53) | Kirk   | Bhupesh, Jay | Includes @voldemort.utils.SmokeTest@ that performs a basic test of connecting to EC2 | Testing is handled via Hudson's "EC2PerformanceTest":http://test.project-voldemort.com:8080/job/EC2PerformanceTest/lastSuccessfulBuild project |Please see [[EC2 Testing Infrastructure]] for more detail |
+| EC2 Testing ("Issue 53":http://code.google.com/p/project-voldemort/issues/detail?id=53) | Kirk   | Bhupesh, Jay | yes | Testing is handled via Hudson's "EC2PerformanceTest":http://test.project-voldemort.com:8080/job/EC2PerformanceTest/lastSuccessfulBuild project |Please see [[EC2 Testing Infrastructure]] for more detail |
 | Views | Jay            |needed | yes                    |currently experimental, so no serious integration or performance testing||
 | Interpolation search for RO stores | Jay | Alex | yes | perf tests needed (jay will do it)|  |
 | Large lists/strings in JSON serializer | Jay | Alex | yes | looks good |  |
