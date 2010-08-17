@@ -168,12 +168,12 @@ ii) *Data center aware* : To make it datacenter aware, we would simply have to c
 h4. Other Changes
 
 a) Addition of @Zone@ class containing proximity list information
-b) Additional zone semantics addition to @Node@ class
+b) Additional zone semantics added to @Node@ class
 c) @StoreClient@ should get client zone information i.e. the zone to which the client is the closest.
 
 h4. Routing Logic
 
-Preference list should be constructed by hopping the ring and picking up nodes from each zone such that satisfy the replication-factor criteria. For example, if we use the Rack aware configuration file from above, ( Constraint: replication-factor-zone <= nodes-in-that-zone )
+Preference list should be constructed by hopping the ring and picking up nodes from each zone such that we satisfy the replication-factor criteria. For example, if we use the Rack aware configuration file from above, ( Constraint: replication-factor-zone <= nodes-in-that-zone )
 - hash(key) = partition 4, our preference list would contain [ 4,5,6,0 ] ( order may vary depending on read / write )
 - hash(key) = partition 7, our preference list would contain [ 7,0,3,5 ]
 - hash(key) = partition 0, our preference list would contain [ 0,3,5,6 ]
@@ -203,8 +203,8 @@ Then, the preference lists would be as follows
 
 h4. Writes
 
-The partitions in the preference list should be sorted in the order of the proximity list of the client zone. The write currently does multiple serial puts till it finds a master node. By having the preference list sorted by proximity we hope to find our master node within the client zone or atleast in a closer zone.
-Once the master is selected we pick the remaining nodes and do parallel writes. We now block till we satisfy W and have a successful response from zone-count-writes zones. In other words latency = max (time to get W successful responses, time to have at least one response from zone-count-write zones). 
+The partitions in the preference list should be sorted in the order of the proximity list of the client zone. The write currently does multiple serial _puts_ till it finds a master node. By having the preference list sorted by proximity we hope to find our master node within the client zone or atleast in a closer zone.
+Once the master is selected we pick the remaining nodes and do parallel writes. We now block till we satisfy W and have a successful response from zone-count-writes zones. In other words, latency = max (time to get W successful responses, time to have at least one response from zone-count-write zones). 
 
 Some examples : For the rack aware configuration given above :
 - hash(key) = partition 4, client zone = 0, preference list = ( 0,4,5,6 ) ( as per proximity list - zone0(0,4), zone1(5), zone2(6) )
