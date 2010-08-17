@@ -11,7 +11,7 @@ h3. Major changes
 If you're a feature owner, please fill in the boxes with '?' and add any additional comments. Data in comments would become a part of the release notes.
 
 {background:#ddd}.|Feature|Owner(s)|Code Reviewed By|Unit Testing|Integration/Performance Testing|Comments|
-|Admin/Streaming APIs| Alex, Bhupesh |Jay, Bhupesh| Complete | In progress, must test performance when key order doesn't match disk order (e.g. real data sets). | Adds support for updating/retrieving metadata, streaming keys and entries from/to servers, deleting entries on servers, providing Java classes as filters for streaming/deletion. |
+|Admin/Streaming APIs| Alex |Jay, Bhupesh| Complete | In progress, must test performance when key order doesn't match disk order (e.g. real data sets). | Adds support for updating/retrieving metadata, streaming keys and entries from/to servers, deleting entries on servers, providing Java classes as filters for streaming/deletion. |
 | EC2 Testing | Kirk   | Bhupesh, Jay |?|?|?|
 | Views | Jay             | ?                     |?|?|?|
 | Interpolation search for RO stores | Jay | Alex | ? | ? | ? |
