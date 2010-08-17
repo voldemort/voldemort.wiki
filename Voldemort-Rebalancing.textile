@@ -88,7 +88,7 @@ Once rebalancing starts *StealerNode* is the new master for all rebalancing part
 ** StealerNode makes getAll call to donorNode if client made a getAll() call.
 # StealerNode does local put for all (key,value) pairs *ignoring all ObsoleteVersionException*
 # StealerNode now should have all the versions from the original node and now does normal local get/put/getAll operations. 
-** *In this scheme all new puts goes only to stealerNode as intended, a proxy get() call is still made to do the versioning correctly*
+** *In this scheme all new puts goes only to stealerNode as intended, a proxy get() call is still made to get and put all versions before putting the new versioned value to maintain version correctness.*
 
 h2. Client Bootstrapping
 
