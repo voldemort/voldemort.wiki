@@ -13,11 +13,13 @@ First, it is worth establishing some terminology:
 The HTTP protocol consists of a series of POST requests to the server from the client.
 
 The socket protocol looks like this:
-1. client connects to server by opening a socket
-2. client sends: <size><request_bytes>
-3. client receives: <size><response_bytes>
-4. repeat 2 and 3 for many requests
-5. client disconnects from the server
+<ol>
+<li>client connects to server by opening a socket</li>
+<li>client sends: &lt;size&gt;&lt;request_bytes&gt;</li>
+<li>client receives: &lt;size&gt;&lt;response_bytes&gt;</li>
+<li>repeat 2 and 3 for many requests</li>
+<li>client disconnects from the server</li>
+</ol>
 
 Because the routing layer in Voldemort is not trivial (it involves computing a consistent hash, doing parallel requests, tracking node state, etc.), writing a client-side routed client is not the easiest way to go, and for anything other than C is likely to under-perform server-side routing anyway so it isn't worth it. In what follows below I assume you are using server-side routing.
 
