@@ -45,9 +45,7 @@ h2. How to start rebalancing
 ** Specify a maxParallelRebalancing number, This specifies how many StealerNodes will attempt rebalancing and partition migration in parallel. One stealerNode steals from only One donor node at one time. This number can help control impact on performance if adding large number of nodes to the cluster.
 ** Specify if you want stealerNodes to actually delete data from donorNode after rebalancing succeed, The default behavior is *Not to Delete* data as a precaution measure. 
 
-@
- bin/voldemort-shell.sh bootstrapURL targetCluster.xml maxParallelRebalancing deleteAfterRebalancing(default:false)
-@
+@bin/voldemort-shell.sh bootstrapURL targetCluster.xml maxParallelRebalancing deleteAfterRebalancing(default:false)@
 
 # Step 4 : monitor the output on RebalanceController shell, this should output the rebalancing steps, success/failed information. 
 
