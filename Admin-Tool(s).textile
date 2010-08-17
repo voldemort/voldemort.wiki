@@ -1,3 +1,33 @@
 h1. What is it
 
-Since 0.60, Voldemort has included an admin protocol that could be used for functionality such as streaming and migrating partitions e.g., for rebalancing and changing metadata e.g., adding new machines to the cluster or adding new stores. 
+Since 0.60, Voldemort has included an admin protocol that could be used for functionality such as streaming and migrating partitions and changing metadata e.g., adding new machines to the cluster or adding new stores. 
+
+h1. Basics
+
+To get help, run @./bin/voldemort-admin-tool.sh --help@ 
+
+The options are:
+
+bc.
+
+--add-stores <stores.xml>               Add stores in this stores.xml
+--ascii                                 Fetch keys as ASCII
+--delete-partitions <Integer:           Delete partitions
+  partition-ids>
+--delete-store <store-name>             Delete store
+--fetch-entries <Integer: partition-    Fetch full entries
+  ids>
+--fetch-keys <Integer: partition-ids>   Fetch keys
+--get-metadata <metadata-key>           retreive metadata information [stores.
+                                          xml | cluster.xml]
+--help                                  print help information
+--node <Integer: node-id>               node id
+--outdir <output-directory>             Output directory
+--parallelism <Integer: parallelism>    Parallelism
+--restore                               Restore from replication
+--stores <store-names>                  Store names
+--update-entries <input-directory>      [EXPERIMENTAL] Insert or update entries
+--url <bootstrap-url>                   [REQUIRED] bootstrap URL
+
+
+h2. Deleting stores
