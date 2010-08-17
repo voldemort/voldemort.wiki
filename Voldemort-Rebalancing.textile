@@ -16,8 +16,7 @@ h1. Rebalancing Process
 
 These are the main assumptions/design choices
 # Only one rebalancing process at one time on the cluster should be running.
-# Partitions to key mapping is not changed during rebalancing instead partitions ownerships (node to partition mapping)
-is changed and entire partitions are migrated across nodes. 
+# Partitions to key mapping is not changed during rebalancing instead partitions ownerships (node to partition mapping) is changed and entire partitions are migrated across nodes. 
 # User need to create and specify the targetCluster.xml (the final cluster configuration he desires)
 
 h2. Rebalancing Terminology
