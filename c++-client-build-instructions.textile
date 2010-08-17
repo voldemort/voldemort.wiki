@@ -1,3 +1,34 @@
-Ubuntu Linux 9.04
+<h3>Ubuntu Linux 9.04</h3>
 
-Mac OS X 10.5
+You'll need to install
+<code>
+sudo apt-get install libexpat1-dev libboost1.37-dev g++ autoconf automake libtool
+</code>
+
+To build run:
+<code>
+./autogen.sh
+./configure
+make
+make check
+</code>
+
+You can generate a sort of slackware-style binary package with:
+<code>
+make tgz
+</code>
+or a source distribution with:
+<code>
+make distcheck
+</code>
+
+To generate documentation including internal APIs run
+<code>
+make doc-internal
+</code>
+
+Otherwise of course all the standard autotools features should work.
+
+<h3>Mac OS X 10.5</h3>
+
+TBD.  
