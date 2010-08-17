@@ -24,8 +24,7 @@ Because the routing layer in Voldemort is not trivial (it involves computing a c
 <h3>Client Responsibilities</h3>
 
 A minimal but complete client is responsible for the following things:
-<ol>
-<li>Bootstrapping a view of the cluster (optional)</li>
+<ol><li>Bootstrapping a view of the cluster (optional)</li>
 <li>Making requests</li>
 <li>Resolving version conflicts</li>
 <li>Handling node failures</li>
@@ -58,7 +57,6 @@ If the server disconnects, fails, or the socket times out, it is the duty of the
 <h4>Some decisions to make</h4>
 
 There are a few things to consider when doing the implementation:
-
-1. Is your client going to be multi-threaded or thread safe? The java client is multi-threaded (i.e. the client itself maintains a thread pool that makes parallel requests) as well as thread safe (usable from multiple threads at the same time). It is intended to be used in a model where a single client is shared among all users in a client machine. However threading is not as common in non-java environments, and doesn't really work properly at all in some (e.g. python). In these environments it may make more sense for each client to be single threaded, and the client program to hold many of these, one for each process or thread doing requests. There is no real downside to this model aside from limiting multithreaded use and it simplifies the implementation.
-
-2. How is your client going to balance load over server nodes? One model is for each client to connect to a random node in the cluster and make all requests to that node. This can lead to uneven distribution of load, and the server with the most clients may get far more load than the server with the least, so this is not advised. Another model would be to maintain a connection for each Voldemort node and round-robin requests over servers. This gives the best load distribution, but requires the client to manage potentially many connections, and increases the total number of incoming connections to the servers. An alternative model is for each client to connect to a single server at a time, make N requests, and then connect to another server. This model seems to be the simplest to implement, and may give reasonable load balancing.
+<ol><li>Is your client going to be multi-threaded or thread safe? The java client is multi-threaded (i.e. the client itself maintains a thread pool that makes parallel requests) as well as thread safe (usable from multiple threads at the same time). It is intended to be used in a model where a single client is shared among all users in a client machine. However threading is not as common in non-java environments, and doesn't really work properly at all in some (e.g. python). In these environments it may make more sense for each client to be single threaded, and the client program to hold many of these, one for each process or thread doing requests. There is no real downside to this model aside from limiting multithreaded use and it simplifies the implementation.</li>
+<li>How is your client going to balance load over server nodes? One model is for each client to connect to a random node in the cluster and make all requests to that node. This can lead to uneven distribution of load, and the server with the most clients may get far more load than the server with the least, so this is not advised. Another model would be to maintain a connection for each Voldemort node and round-robin requests over servers. This gives the best load distribution, but requires the client to manage potentially many connections, and increases the total number of incoming connections to the servers. An alternative model is for each client to connect to a single server at a time, make N requests, and then connect to another server. This model seems to be the simplest to implement, and may give reasonable load balancing.</li>
+</ol>
