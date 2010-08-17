@@ -75,7 +75,8 @@ Option               Description
 ------               -----------
 --record-selection   Selection of the key during benchmark phase can follow a certain 
                      distribution. We support zipfian, latest (zipfian except that the 
-                     most recently inserted records are in the head of the distribution) and uniform <default>.
+                     most recently inserted records are in the head of the distribution) 
+                     and uniform <default>.
 --start-key-index    Index to start inserting from during the warm-up phase.
 --request-file       This is a file containing a list of keys (one key per line) on which 
                      we would like to run the benchmark phase. The benchmark phase 
@@ -113,13 +114,20 @@ e) *Extra*
 <pre><code>
 Option                    Description
 ------                    -----------
---percent-cached <no>     We can make some percentage of the requests to come from a previously requested key whose value would be cached in the tool itself. This can help in
-                          simulating applications with a caching layer. The value can range form 0-100 [Default - 0 (no caching)]
---target-throughput <no>  This specifies the target number of operations per second. By default, the tool will try to do as many operations as it can. For example, if each
-                          operation takes 100 milliseconds on average, the tool will do about 10 operations per second per worker thread. However, you can throttle the target
-                          number of operations per second. For example, to generate a latency versus throughput curve, you can try different target throughputs, and measure the
-                          resulting latency for each.
---prop-file               All the above mentioned properties can be mentioned in a single property file. The format of the file is "key1=value1 \n key2=value2 ..."
+--percent-cached <no>     We can make some percentage of the requests to come from 
+                          a previously requested key whose value would be 
+                          cached in the tool itself. This can help in simulating applicat-
+                          -ions with a caching layer. The value can range form 0-100 
+                          [Default - 0 (no caching)]
+--target-throughput <no>  This specifies the target number of operations per second. 
+                          By default, the tool will try to do as many operations as it 
+                          can. However, you can throttle the target number of operations 
+                          per second. For example, to generate a latency versus 
+                          throughput curve, you can try different target throughputs, and 
+                          measure the resulting latency for each.
+--prop-file               All the above mentioned properties can be mentioned in a single 
+                          property file. The format of the file is 
+                          "key1=value1 \n key2=value2 ..."
 
 </code></pre>
 
@@ -127,8 +135,10 @@ f) *Plugins*
 <pre><code>
 Option                    Description
 ------                    -----------
---plugin-class            The name of the class which implements the "WorkloadPlugin" interface. Providing an implementation allows you to take control of the operations
-                          during the benchmark phase and also the records inserted during warm-up phase.
+--plugin-class            The name of the class which implements the "WorkloadPlugin"
+                          interface. Providing an implementation allows you to take 
+                          control of the operations during the benchmark phase and 
+                          also the records inserted during warm-up phase.
 
 </code></pre>
 
@@ -139,10 +149,10 @@ h5. Example
 
 No documentation is complete without an example showing the tool in action. For this example say we intend to benchmark Voldemort for storing profiles of users. A profile is roughly 10 KB and production throughput has been observed to be around 100 profiles/sec.
 
-a) In the warm-up phase we'll insert 500,000 profiles with value size 10KB. (--record-count 500000 \--value-size 10240 )
-b) In the benchmark phase we'll run a million operations (--ops-count 1000000). In this scenario we would expect a read heavy workload and a small proportion of updates (since profiles are rarely updated but read multiple times) (-r 90 \-m 10)
+a) In the warm-up phase we'll insert 500,000 profiles with value size 10KB. (--record-count 500000 --value-size 10240 )
+b) In the benchmark phase we'll run a million operations (--ops-count 1000000). In this scenario we would expect a read heavy workload and a small proportion of updates (since profiles are rarely updated but read multiple times) (-r 90 -m 10)
 c) We want to find the latency figures while keeping the throughput fixed (--target-throughput 100)
-d) And since this is run against a production cluster with an existing store ... (--url tcp://prod:6666 \--store-name profiles)
+d) And since this is run against a production cluster with an existing store ... (--url tcp://prod:6666 --store-name profiles)
 
 The overall command would be
 <pre><code>
@@ -196,12 +206,11 @@ workLoadProps.put("w", 5);
 workLoadProps.put("record-selection", "uniform");
 
 // Run tool on Voldemort server running on localhost with store-name "read-intensive"
-
 workLoadProps.put("url", "tcp://localhost:6666");
 workLoadProps.put("store-name", "read-intensive");
 
 // Initialize benchmark
-benchmark.initializeStore(workLoadProps.with(Benchmark.THREADS, 100));
+benchmark.initializeStore(workLoadProps.with("threads", 100));
 benchmark.initializeWorkload(workLoadProps);
 
 // Run the warm-up phase
@@ -209,7 +218,7 @@ long warmUpRunTime = benchmark.runTests(false);
 
 // Change the number of client threads and capture the median latency
 for(int threads = 10; threads <= 100; threads += 10) {
-    benchmark.initializeStore(workLoadProps.with(Benchmark.THREADS, threads));
+    benchmark.initializeStore(workLoadProps.with("threads", threads));
     benchmark.initializeWorkload(workLoadProps);
 
     long benchmarkRunTime = benchmark.runTests(true);
@@ -220,6 +229,7 @@ for(int threads = 10; threads <= 100; threads += 10) {
 			     + "\t" + result.medianLatency);
     }    
 }
+
 // Close the benchmark
 benchmark.close();
 </code></pre>
