@@ -81,8 +81,7 @@ The donorNode has no knowledge for rebalancing at all and keeps behaving normall
 h2. Data consistency during rebalancing
 
 Rebalancing process has to maintain data consistency guarantees during rebalancing, We are doing it through a proxy based design. 
-Once rebalancing starts *StealerNode* is the new master for all rebalancing partitions, All the clients talk directly to stealerNode for all the requests for these partitions. Stealer Node internally make proxy calls to the original donor node to return correct data back to the client.
-The exact process is 
+Once rebalancing starts *StealerNode* is the new master for all rebalancing partitions, All the clients talk directly to stealerNode for all the requests for these partitions. Stealer Node internally make proxy calls to the original donor node to return correct data back to the client.The process steps are
 
 # Client request stealerNode for key 'k1' belonging to partition 'p1' which is currently being migrated/rebalanced.
 # StealerNode looks at the key and understands that this key is part of a rebalancing partition
