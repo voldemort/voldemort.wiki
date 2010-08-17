@@ -31,14 +31,14 @@ The Rebalancing process has three participants during rebalancing.
 
 h2. How to start rebalancing
 
-# Step 0: Make sure cluster is not doing Rebalancing, _User is responsible for making sure only one rebalancing controller is trying to rebalance at a given time_
+# Step 0: Make sure cluster is not doing Rebalancing, *User is responsible for making sure only one rebalancing controller is trying to rebalance at a given time*
 # Step 1 : Create a target cluster.xml.
 ** If adding new nodes, add the new nodes to cluster.xml with intended partition ownerships.
 ** If doing data load balancing just change the intended partition ownerships.
 # Step 2 : Check all the nodes in the cluster are up and running at the right ports as specified in the target cluster.xml.
 ** If adding new nodes to the cluster, start them with an cluster.xml with empty partition list.
 # Step 3: Start a rebalance Controller. 
-** Specify a bootstrap URL _This should point to a node in the cluster and not the new node_
+** Specify a bootstrap URL *This should point to a node in the cluster and not the new node*
 ** Specify a maxParallelRebalancing number, This specifies how many StealerNodes will attempt rebalancing and partition migration in parallel. One stealerNode steals from only One donor node at one time. This number can help control impact on performance if adding large number of nodes to the cluster.
 ** Specify if you want stealerNodes to actually delete data from donorNode after rebalancing succeed, The default behavior is *Not to Delete* data as a precaution measure. 
 # Step 4 : monitor the output on RebalanceController shell, this should output the rebalancing steps, success/failed information. 
