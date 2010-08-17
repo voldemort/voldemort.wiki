@@ -1,3 +1,5 @@
+h3. Aim
+
 To be able to scale Voldemort to handle multiple datacenters with minimum effect on latency and throughput. In order to achieve this we need to make the following changes to Voldemort :
 # Add new semantics to Voldemort node to determine its proximity to other nodes 
 # Change the routing logic to incorporate the above knowledge to make smarter routing decisions
