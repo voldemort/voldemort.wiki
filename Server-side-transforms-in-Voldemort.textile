@@ -16,4 +16,20 @@ Both viewToStore() and storeToView() APIs will take in transforms
    * public S viewToStore(Store<K, S> targetStore, K k, V v, T t) throws UnsupportedViewOperationException;
 </bc>
 
+Define a ViewStoreClient<K, V, T> just like StoreClient<K, V> with following API additions
+
+<bc>
+   * public Versioned<V> get(K key, T transforms);
+   * public Map<K, Versioned<V>> getAll(Iterable<K> keys, Map<K, T> transforms);
+   * public void put(K key, V value, T transforms);
+</bc>
+
+Define a ViewStorageEngine<K, V, T> interface with following API changes to StorageEngine<K, V>
+
+<bc>
+    * public List<Versioned<V>> get(K key, T transforms) throws VoldemortException;
+    * public Map<K, List<Versioned<V>>> getAll(Iterable<K> keys, Map<K, T> transforms) throws VoldemortException;
+    * public void put(K key, Versioned<V> value, T transforms) throws VoldemortException;
+</bc>
+
 <h2>Proposal 2 </h2>
