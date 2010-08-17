@@ -54,6 +54,8 @@ Both viewToStore() and storeToView() APIs will take in transforms
    * public S viewToStore(Store<K, S> targetStore, K k, V v, T t) throws UnsupportedViewOperationException;
 </bc>
 
+<h3> Store related changes </h3>
+
 Change the existing StoreClient<K, V> interface to StoreClient<K, V, T> with following API <b>additions</b> -
 
 <bc>
