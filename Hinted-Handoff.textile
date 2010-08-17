@@ -14,7 +14,7 @@ h1. How it works
 # If ultimately the put or delete is a failure (required-writes not achieved), we still return an exception to the client; if previous step succeeded, specify within the exception explanation string that a handoff has occurred
 # Periodically the nodes holding the hints should attempt to write the original key and value (or delete the version) to the failed node. Once a put or delete is confirmed as having succeeded to the original node, we can delete the hint
 
-Note, that this is a deviation from the original Dynamo paper: there are no sloppy quorums for reads; if required-writes aren't met by a strict quorum, the request is still considered failed (even if hinted handoff succeeds) and hints are written to random nodes rather than to neighbours in the ring to avoid cascading failures. 
+Note that this is a deviation from the original Dynamo paper: there are no sloppy quorums for reads; if required-writes aren't met by a strict quorum, the request is still considered failed (even if hinted handoff succeeds) and hints are written to random nodes rather than to neighbours in the ring to avoid cascading failures. 
 
 h1. Test plan
 
