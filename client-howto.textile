@@ -8,6 +8,7 @@ First, it is worth establishing some terminology:
 </li>
 <li><i>Request Formats</i>. The actual bytes sent back and forth from the client to Voldemort is called a RequestFormat and it is pluggable. There are currently two formats in place (1) a very simple and fast custom binary format, and (2) a protocol buffers format. To add a new format you just need to implement an interface that explains how to write and read a request. The appropriate interfaces in Voldemort are RequestHandler and ClientRequestFormat. Each new protocol, in addition to using these, should use AbstractRequestFormatTest to test that its ClientRequestFormat and RequestHandler can talk to each other. Currently the server is statically configured to use only one protocol at a time. The plan is to move to a handshake model as soon as possible though where the protocol is established when the connection is created, this will allow the simultaneous support of multiple protocols. You want to use the protocol buffer format if at all possible since then you can just auto-generate appropriate code and keep your client in sync with any protocol changes without much work or debugging.
 </li>
+</ol>
 
 The HTTP protocol consists of a series of POST requests to the server from the client.
 
