@@ -38,6 +38,11 @@ Define a <b>new interface</b> - ViewStorageEngine<K, V, T> with following API ch
     * public void put(K key, Versioned<V> value, T transforms) throws VoldemortException;
 </bc>
 
+Change the StorageConfiguration interface to <b>add</b> a new method - 
+<bc>
+    * public StorageEngine<ByteArray, byte[], byte[]> getViewStore(String name);
+</bc>
+
 The above get(), getAll(), put() APIs will apply the transforms on the values as defined by the storeToView() and viewToStore()  methods in the view. And since there is a different StorageEngine interface for views, it will have to be handled in a special way in internal code
 
 <h2>Proposal 2 </h2>
