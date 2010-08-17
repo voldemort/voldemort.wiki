@@ -1,6 +1,6 @@
 h2. What is it
 
-The purpose of Hinted Handoff is to provide additional an consistency mechanism, allowing consistency to be reached before (or without) read-repair taking place on the key. The idea is to handle transient failures and partitions in situations where performing read repair at the end of the get pipeline is expensive (e.g., across data centers) or where quorums are otherwise unwanted. 
+The purpose of Hinted Handoff is to provide an additional  consistency mechanism, allowing consistency to be reached before (or without) read-repair taking place on the key. The idea is to handle transient failures and partitions in situations where performing read repair at the end of the get pipeline is expensive (e.g., across data centers) or where quorums are otherwise unwanted. 
 
 An implementation based on the pipelined routed store (recently merged to voldemort/master) now exists in a separate branch:
 
@@ -39,3 +39,8 @@ Hinted Handoff is extremely useful when dealing with a multiple datacenter envir
 # Hints should only be handed off to nodes within the same zone. This is a simple logic change and should be implemented once the existing code has been verified to be correct and safe.
 # Hinted handoff should be able to handle multi-hour (and if possible, multi-day) network partitions
 # There should be some operational visibility into the slop store e.g., ability to see how many hints remain, ability to clear out hints, ability to schedule a push of hints early, set the throttling rate, observe the pushes, etc... 
+
+h1. Open Questions
+
+* Exactly what duration failures is hinted handoff best for i.e., is adequate for small (~few minutes) durations, medium durations (~thirty minutes to few hours), or longer term (days? even weeks?)?
+** What additional consistency mechanism are needed to cover the other cases (Merkle Trees? Pro-active read-repair?)?
