@@ -1,8 +1,8 @@
-h1. Hinted Handoff
+h2. What is it
 
 The purpose of Hinted Handoff is to provide additional consistency guarantees, allowing consistency to be reached before (or without) read-repair taking place on the key. The idea is to allow handle transient failures and partitions in situations where perform read repair at the end of the get pipeline is expensive e.g., across data centers or where quorums are otherwise unwanted. 
 
-h2. How it works
+h1. How it works
 
 # Any single put or delete to a node (whether a part of a quorum or not) fails due to a non-application exception i.e., timeout, machine unreacheable
 # At the end of the put (or delete) pipeline, a list of nodes to which requests have failed is kept. 
@@ -12,7 +12,7 @@ h2. How it works
 
 Note, that this is a deviation from the original Dynamo paper. There are no sloppy quorums for reads, if required-writes aren't met by a strict quorum the request is still considered failed (even if hinted handoff succeeds) and hints are written to random nodes rather than to neighbours to avoid cascading failures. 
 
-h2. Test plan
+h1. Test plan
 
 There are several things to test out for Hinted Handoff:
 
@@ -27,7 +27,7 @@ start a cluster, start doing a mixed read/write work load (with known values wri
 
 # Failures of multiple nodes (for hours) should also not cause a disruption in normal activity. 
 
-h2. Additional implementation work
+h1. Additional implementation work
 
 # Hints should only be handed off to nodes within the same zone. This is simple logic and it should be implemented once the regular logic has been verified to be correct and safe
 
