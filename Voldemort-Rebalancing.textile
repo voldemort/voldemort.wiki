@@ -49,18 +49,19 @@ h3. Rebalance Controller lifeCycle.
 
 Rebalance Controller job is to compute what changes need to be made in the cluster, initiates the rebalancing and then wait for their completion. 
 
-# Step 0 : Get the latest cluster state from the cluster using bootstrap URL.
+# Step 0 : Get the current cluster state from the cluster using bootstrap URL.
+# Step 1:  Compare the targetCluster.xml provided and add all new nodes to currentCluster.xml
+# Step 2: Propagate the currentCluster.xml to all nodes 
 # Step 1: Create a Rebalancing Cluster plan based on the desired target cluster.xml and the current state of the cluster.
 # Step 2: In parallel (upto maxParallelRebalancing number)
-** Pick a Stealer Node and its RebalancingNodePlan from Rebalancing Cluster plan. 
-** For one donorNode from the RebalancingNodePlan list.
-*** Get the current latest cluster.xml from the cluster.
-*** Create an new updated cluster.xml with partition ownership change from donorNode to stealerNode for desired partitions.
-*** Commit this new cluster.xml changes on the cluster, if failed revert back all nodes to the current cluster.xml.
-*** if commited then send a rebalance request to stealerNode with rebalancing Information (donorNode, partitions ..)
-*** Get the rebalance async operation Id from the stealerNode and wait for its completion. 
-*** Mark success or failure accordingly.
-** Repeat till all DonorNode are attempted.
+** Poll the Queue  (RebalancingNodePlan task queue) from Rebalancing Cluster plan and get rebalancing info for one stealer node.
+### Pick one  donorNode from the RebalancingNodePlan list.
+### Get the current latest cluster.xml from the cluster.
+### Create an new updated cluster.xml with partition ownership change from donorNode to stealerNode for desired partitions.
+### send a rebalance request to the stealer node and save the returned rebalance async Id.
+### Commit this new cluster.xml changes on the cluster, if failed revert back all nodes to the current cluster.xml.
+### wait for completion of the rebalance process using the rebalance Async Id.
+### Mark success or failure accordingly.
 # The RebalancingController is done when the entire plan is attempted.
 
 h3. StealerNode Lifecycle
@@ -70,6 +71,7 @@ The stealerNode is responsible for doing actual rebalancing and handling all fai
 # Step 2: Check current local state that is not doing rebalancing for any other partition set.
 # Step 3: Fail if is already doing rebalancing with error message
 # Step 4: Starts the rebalancing process as an async operation and return the async Id back to caller.
+# Step 5: Monitor the async fetch operation internally and keep updating progress/success or failures.
 
 h3. DonorNode lifecycle
 
