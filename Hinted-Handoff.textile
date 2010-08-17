@@ -2,6 +2,10 @@ h2. What is it
 
 The purpose of Hinted Handoff is to provide additional consistency guarantees, allowing consistency to be reached before (or without) read-repair taking place on the key. The idea is to allow handle transient failures and partitions in situations where perform read repair at the end of the get pipeline is expensive e.g., across data centers or where quorums are otherwise unwanted. 
 
+An experimentation implementation now exists in my private branch:
+
+http://github.com/afeinberg/voldemort/compare/hinted-handoff-rebase
+
 h1. How it works
 
 # Any single put or delete to a node (whether a part of a quorum or not) fails due to a non-application exception i.e., timeout, machine unreacheable
@@ -16,7 +20,7 @@ h1. Test plan
 
 There are several things to test out for Hinted Handoff:
 
-# Correct semantics. This is tested through unit tests.
+# Correct semantics. This is tested through unit tests. *Done*
 
 # Transient (a few hours) failures on a real cluster, under realistic load are correctly handed off and restored. The plan is simple:
 start a cluster, start doing a mixed read/write work load (with known values written to known keys), kill a node in the cluster. Keep it down for an hour, bring the node back. Verify that the values written can now be read.
