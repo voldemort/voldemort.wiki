@@ -30,7 +30,7 @@ An object is denoted in a schema by a JSON object. For example the following obj
 }
 
 An object is stored in the following format
-<nullness byte><entry1>...<entryN>
+[nullness byte][entry1]...[entryN]
 
 The nullness byte is an int8 with value -1 if the object is null and 1 otherwise.
 
