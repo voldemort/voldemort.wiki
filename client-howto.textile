@@ -27,7 +27,7 @@ The socket protocol looks like this:
 
 Here is a list of the protocol codes
 <table>
-  <th><td>Code</td><td>Description</td></th>
+  <tr><td><b>Code</b></td><td><b>Description</b></td></tr>
   <tr>
     <td>vp0</td>
     <td>Version 0 of the voldemort native protocol. This is what we shipped with and is retained for backwards compatibility</td>
