@@ -14,8 +14,7 @@ These are the requirements for Voldemort rebalancing project.
 
 h1. Rebalancing Process 
 
-h2. Design Choices
-The few main design choices are
+These are the main assumptions/design choices
 # Only one rebalancing process at one time on the cluster should be running.
 # Partitions to key mapping is not changed during rebalancing instead partitions ownerships (node to partition mapping)
 is changed and entire partitions are migrated across nodes. 
