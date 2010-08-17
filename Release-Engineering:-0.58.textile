@@ -4,7 +4,7 @@ The cut off date for new code entering the release is Friday, December 11th, 200
 
 h2. What we are planning to deliver
 
-First rebalancing will <b>not</b> delivered in this release: the code will not be sufficiently mature (ready and tested) at that point. Reviews, re-factoring, testing (both unit and integration) remains.  
+Rebalancing will <b>not</b> delivered in this release: the code will not be sufficiently mature (ready and tested) at that point. Reviews, re-factoring, testing (both unit and integration) remains.  Without rebalancing it makes no sense to deliver the gossip protocol in this release. 
 
 h3. Major changes
 
