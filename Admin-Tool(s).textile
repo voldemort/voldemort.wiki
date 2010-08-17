@@ -35,6 +35,7 @@ bc. --add-stores <stores.xml>               Add stores in this stores.xml
 
 
 h2. Functionality
+
 h3. Deleting stores
 
 To delete a store, use the @--delete-store@ option e.g., 
