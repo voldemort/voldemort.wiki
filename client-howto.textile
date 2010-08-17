@@ -17,11 +17,34 @@ The HTTP protocol consists of a series of POST requests to the server from the c
 
 The socket protocol looks like this:
 <ol><li>client connects to server by opening a socket</li>
+<li>clients sends 3 byte protocol proposal.</li>
+<li>server response "ok" if it knows that protocol, otherwise "no"</li>
 <li>client sends: &lt;size&gt;&lt;request_bytes&gt;</li>
 <li>client receives: &lt;size&gt;&lt;response_bytes&gt;</li>
-<li>repeat 2 and 3 for many requests</li>
+<li>repeat 4 and 5 for many requests</li>
 <li>client disconnects from the server</li>
 </ol>
+
+Here is a list of the protocol codes
+<table>
+  <th><td>Code</td><td>Description</td></th>
+  <tr>
+    <td>vp0</td>
+    <td>Version 0 of the voldemort native protocol. This is what we shipped with and is retained for backwards compatibility</td>
+  </tr>
+  <tr>
+    <td>vp1</td>
+    <td>Version 1 of the voldemort native protocol. This added support for server-side routing.</td>
+  </tr>
+  <tr>
+    <td>pb0</td>
+    <td>Protocol buffers based protocol.</td>
+  </tr>
+  <tr>
+    <td>ad0</td>
+    <td>Protocol for the admin client. This client exposes a set of administrative APIs.</td>
+  </tr>
+</table>
 
 Because the routing layer in Voldemort is not trivial (it involves computing a consistent hash, doing parallel requests, tracking node state, etc.), writing a client-side routed client is not the easiest way to go, and for anything other than C is likely to under-perform server-side routing anyway so it isn't worth it. In what follows below I assume you are using server-side routing.
 
