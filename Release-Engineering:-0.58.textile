@@ -1,0 +1,30 @@
+h1. Release Engineering for the 0.58 (December 15, 2009) Release
+
+h2. Deadlines
+
+The cut off date for new code entering the release is Friday, December 11th, 2009. After this point, a new branch (release-058) will be created  (cut from trunk) and isolated for additional testing and review. 
+
+h2. What we are planning to deliver
+
+First rebalancing will <b>not</b> delivered in this release: the code will not be sufficiently mature (ready and tested) at that point. Reviews, re-factoring, testing (both unit and integration) remains.  
+
+h3. Major changes
+
+If you're a feature owner, please fill in the boxes with '?' and add any additional comments. Data in comments would become a part of the release notes.
+
+{background:#ddd}.|Feature|Owner(s)|Code Reviewed By|Unit Testing|Integration/Performance Testing|Comments|
+|Admin/Streaming APIs| Alex, Bhupesh |Jay, Bhupesh| Complete | In progress, must test performance when key order doesn't match disk order (e.g. real data sets). | Adds support for updating/retrieving metadata, streaming keys and entries from/to servers, deleting entries on servers, providing Java classes as filters for streaming/deletion. |
+| EC2 Testing | Kirk   | Bhupesh, Jay |?|?|?|
+| Views | Jay             | ?                     |?|?|?|
+| Interpolation search for RO stores | Jay | Alex | ? | ? | ? |
+| Large lists/strings in JSON serializer | Jay | Alex | ? | ? | ? |
+| LZF compression | Ismael | ? | ? | ? | ? |
+| Ruby client (contrib) | Claudio | Peter | ? | ? | ? |
+
+h3. Minor changes
+
+Bug Fixes:
+* Issue 170 (Ismael)
+* Issue 122 (Ismael)
+* Issue 182 (Jorge)
+* Misc. improvements for RO stores (Jay)
