@@ -12,8 +12,12 @@ Let us start by explaining options available for the local mode only
 <pre><code>
 Option               Description
 ------               -----------
---storage-engine     The storage engine which we would like to benchmark ( mysql, bdb, memory).
---keyType            The serialization format of the key (string, json-int, json-string, identity). We generate arbitrary keys during the warm-up and benchmark phase.
+--storage-engine     The storage engine which we would like to benchmark 
+                     ( mysql, bdb, memory ).
+--keyType            The serialization format of the key (string, json-int, json-string, 
+                     identity). We generate arbitrary keys during the warm-up and 
+                     benchmark phase.
+
 </code></pre>
 
 h5. Remote Mode
@@ -24,7 +28,9 @@ Option               Description
 ------               -----------
 --url                The Voldemort server url (Example : tcp://hogwards.edu:6666)
 --store-name         The name of the store (Duh!)
---handshake          Performs some basic tests against the store to check if it is running and we have the correct key/value serialization format.
+--handshake          Performs some basic tests against the store to check if it is 
+                     running and we have the correct key/value serialization format.
+
 </code></pre>
 
 h5. Others
@@ -35,13 +41,19 @@ a) *Basic features*
 <pre><code>
 Option               Description
 ------               -----------
---ops-count <no>     The total number of operations (delete, read, write, update) to perform during the benchmark phase
---record-count <no>  The total number of records to insert during the warm-up phase. If we have the data pre-loaded in the cluster, we can set this value to 0
-                     thereby ignoring the warm-up phase completely.
---iterations <no>    While the warm-up phase can be run atmost one time, the benchmark phase can be repeated multiple times. Default is 1 iteration
---threads <no>       This represents the number of client threads we use during the complete test.
---value-size <no>    The size of the value in bytes. We use this during the warm-up phase to generate random values and also during write operations of the benchmark
-                     phase. Default is set to 1024 bytes.
+--ops-count <no>     The total number of operations (delete, read, write, update) 
+                     to perform during the benchmark phase
+--record-count <no>  The total number of records to insert during the warm-up phase. 
+                     If we have the data pre-loaded in the cluster, we can set this 
+                     value to 0 thereby ignoring the warm-up phase completely.
+--iterations <no>    While the warm-up phase can be run atmost one time, the 
+                     benchmark phase can be repeated multiple times. Default is 1
+--threads <no>       This represents the number of client threads we use during the 
+                     complete test.
+--value-size <no>    The size of the value in bytes. We use this during the warm-up 
+                     phase to generate random values and also during write operations 
+                     of the benchmark phase. Default is set to 1024 bytes.
+
 </code></pre>
 
 b) *Operations*
@@ -52,35 +64,48 @@ Option               Description
 -m <percent>         execute update (read+write) operation  [<percent> : 0 - 100]
 -r <percent>         execute read operations [<percent> : 0 - 100]
 -w <percent>         execute write operations [<percent> : 0 - 100]
+
 </code></pre>
 
-The sum of all the above numbers (<percent>) should be 100. This is the percentage of the \--ops-count highlighted in (a). For example if the target application is read intensive (like photo tagging), we can set the \-r 95 \-m 5. If the application is write intensive, we can set \-w 95 \-r 5.
+The sum of all the above numbers (<percent>) should be 100. This is the percentage of the --ops-count highlighted in (a). For example if the target application is read intensive (like photo tagging), we can set the -r 95 -m 5. If the application is write intensive, we can set -w 95 -r 5.
 
 c) *Record selection*
 <pre><code>
 Option               Description
 ------               -----------
---record-selection   Selection of the key during benchmark phase can follow a certain distribution. We support zipfian, latest (zipfian except that the most recently
-                     inserted records are in the head of the distribution) and uniform <default>.
+--record-selection   Selection of the key during benchmark phase can follow a certain 
+                     distribution. We support zipfian, latest (zipfian except that the 
+                     most recently inserted records are in the head of the distribution) and uniform <default>.
 --start-key-index    Index to start inserting from during the warm-up phase.
---request-file       This is a file containing a list of keys (one key per line) on which we would like to run the benchmark phase. The benchmark phase generates its
-                     ops-count number of operations from list of keys only. Setting this file overrides the --record-selection parameter.
+--request-file       This is a file containing a list of keys (one key per line) on which 
+                     we would like to run the benchmark phase. The benchmark phase 
+                     generates its ops-count number of operations from list of keys only. 
+                     Setting this file overrides the --record-selection parameter.
 
 </code></pre>
 
-For example, if we are using Voldemort for storing all the status updates of a social network, the record selection would match the 'latest' distribution since people tend to read the latest statuses. Also since these apps tend to be read heavy the parameters would be \-r 95 \-w 5 \--record-selection latest
+For example, if we are using Voldemort for storing all the status updates of a social network, the record selection would match the 'latest' distribution since people tend to read the latest statuses. Also since these apps tend to be read heavy the parameters would be -r 95 -w 5 --record-selection latest
 
 d) *Monitoring and Results*
 <pre><code>
 Option               Description
 ------               -----------
---interval <sec>     Since both the warm-up and benchmark phase tend to be time consuming, we can get status information (number of operations completed and current throughput)
-                     at intervals of <sec> seconds.
---ignore-nulls       Certain reads may result in null values since they don't exist. We can neglect them from the final results calculation by setting --ignore-nulls
--v                   Verbose - Most of the exceptions are curbed by the tool, unless -v is mentioned
---verify             Verify the read values - This works only when the warm-up phase was run by us. If the value is wrong we log it as an error
---metric-type        The final results at the end of benchmark can be dumped as a latency histogram or only summary (mean, median, 95th, 99th latency). In the
-                     histogram mode we also display the number of errors found during verification of reads (--verify). Options - [histogram | summary]
+--interval <sec>     Since both the warm-up and benchmark phase tend to be time 
+                     consuming, we can get status information (number of operations 
+                     completed and current throughput) at intervals of <sec> seconds.
+--ignore-nulls       Certain reads may result in null values since they don't exist. We 
+                     can neglect them from the final results calculation by setting 
+                     --ignore-nulls
+-v                   Verbose - Most of the exceptions are curbed by the tool, unless 
+                     -v is mentioned
+--verify             Verify the read values - This works only when the warm-up phase 
+                     was run by us. If the value is wrong we log it as an error
+--metric-type        The final results at the end of benchmark can be dumped as a 
+                     latency histogram or only summary (mean, median, 95th, 99th 
+                     latency). In the histogram mode we also display the number of 
+                     errors found during verification of reads (--verify). 
+                     Options - [histogram | summary]
+
 </code></pre>
 
 
@@ -95,6 +120,7 @@ Option                    Description
                           number of operations per second. For example, to generate a latency versus throughput curve, you can try different target throughputs, and measure the
                           resulting latency for each.
 --prop-file               All the above mentioned properties can be mentioned in a single property file. The format of the file is "key1=value1 \n key2=value2 ..."
+
 </code></pre>
 
 f) *Plugins*
@@ -103,6 +129,7 @@ Option                    Description
 ------                    -----------
 --plugin-class            The name of the class which implements the "WorkloadPlugin" interface. Providing an implementation allows you to take control of the operations
                           during the benchmark phase and also the records inserted during warm-up phase.
+
 </code></pre>
 
 This functionality was added to the tool to allow complex single store operations which go beyond read, write, update or delete. For example, we can now do a read, followed by manipulation of the value as one single operation. The
@@ -200,7 +227,3 @@ benchmark.close();
 h5. Restrictions
 
 * The tool currently supports working on a single store only. This may not be helpful in scenarios wherein the target application does multi-store transactions.
-
-h4. Todo
-
-* Show code snippet for Plugin
