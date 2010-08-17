@@ -1,6 +1,7 @@
+h1. Release Engineering 0.60 (renamed from 0.58)
 h2. Deadlines
 
-The cut off date for new code entering the release is Friday, December 11th, 2009. After this point, a new branch (release-058) will be created  (cut from trunk) and isolated for additional testing and review. 
+The cut off date for new code entering the release is Friday, December 11th, 2009. After this point, a new branch (release-060) will be created  (cut from trunk) and isolated for additional testing and review. 
 
 h2. What we are planning to deliver
 
