@@ -97,7 +97,6 @@ Voldemort client currently bootstrap from the bootstrap URL at the start time an
 # Client Side Routing bootstrapping: This is the most common way of using Voldemort, where the client is smart, boostrap at the start and then uses the correct routing to query Voldemort in a single hop. 
 ## Voldemort server now throws an *InvalidMetadataException* if it sees a request from a client for a partition which do not belong to them. 
 ## On seeing the InvalidMetadataException the client is supposed to re-bootstrap from the bootstrap url which will have the correct cluster metadata.
-## *Currently only DefaultStoreClient (normal java client) is changed to have re bootstrap capability, for all other client side routing clients we need to add the re-booststrap code.
 
 # ServerSide routing bootstrapping: The other way of using Voldemort is to make calls to any server with enable_routing flag in request set to true and server re-routes the query to correct node. So client gets the values in multiple (2) hops.
 ## ServerSide routing was being handled by RoutedStore class initialized on the VoldemortServer
