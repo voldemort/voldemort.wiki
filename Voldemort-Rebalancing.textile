@@ -78,6 +78,33 @@ h3. DonorNode lifecycle
 
 The donorNode has no knowledge for rebalancing at all and keeps behaving normally.
 
+h2. Data consistency during rebalancing
+
+Rebalancing process has to maintain data consistency guarantees during rebalancing, We are doing it through a proxy based design. 
+Once rebalancing starts *StealerNode* is the new master for all rebalancing partitions, All the clients talk directly to stealerNode for all the requests for these partitions. Stealer Node internally make proxy calls to the original donor node to return correct data back to the client.
+The exact process is 
+
+# Client request stealerNode for key 'k1' belonging to partition 'p1' which is currently being migrated/rebalanced.
+# StealerNode looks at the key and understands that this key is part of a rebalancing partition
+# StealerNode makes a proxy call to donorNode and get the List of values as returned by the donorNode.
+** StealerNode makes getAll call to donorNode if client made a getAll() call.
+# StealerNode does local put for all (key,value) pairs *ignoring all ObsoleteVersionException*
+# StealerNode now should have all the versions from the original node and now does normal local get/put/getAll .. operations. 
+** *In this scheme all new puts goes only to stealerNode as intended, a proxy get() call is still made to do the versioning correctly*
+
+h2. Client Bootstrapping
+
+Voldemort client currently bootstrap from the bootstrap URL at the start time and use the returned cluster/stores metadata for all subsequent operation. Rebalancing mandates that the cluster/store metadata can change during rebalancing and we needed a mechanism to tell client that they should rebootstrap if they have old metadata.
+
+# Client Side Routing bootstrapping: This is the most common way of using Voldemort, where the client is smart, boostrap at the start and then uses the correct routing to query Voldemort in a single hop. 
+## Voldemort server now throws an *InvalidMetadataException* if it sees a request from a client for a partition which do not belong to them. 
+## On seeing the InvalidMetadataException the client is supposed to re-bootstrap from the bootstrap url which will have the correct cluster metadata.
+## *Currently only DefaultStoreClient (normal java client) is changed to have re bootstrap capability, for all other client side routing clients we need to add the re-booststrap code.
+
+# ServerSide routing bootstrapping: The other way of using Voldemort is to make calls to any server with enable_routing flag in request set to true and server re-routes the query to correct node. So client gets the values in multiple (2) hops.
+## ServerSide routing was being handled by RoutedStore class initialized on the VoldemortServer
+## We have extended this class to have similar feature to catch InvalidMetadataException and bootstrap as needed.
+## Clients using Serverside Routing (python/ruby) should not need any change at all as this layer will hide that detail from them.
 
 h2. Rebalancing Failures Handling
 
