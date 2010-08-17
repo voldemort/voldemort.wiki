@@ -2,15 +2,19 @@ h1. What is it
 
 Since 0.60, Voldemort has included an admin protocol that could be used for functionality such as streaming and migrating partitions and changing metadata e.g., adding new machines to the cluster or adding new stores. 
 
-h1. Basics
+This requires a recent version of Voldemort. Cloning master is one way:
+
+@git clone git://github.com/voldemort/voldemort.git@
+
+h1. Usage
+
+h2. Getting help
 
 To get help, run @./bin/voldemort-admin-tool.sh --help@ 
 
 The options are:
 
-bc.
-
---add-stores <stores.xml>               Add stores in this stores.xml
+bc. --add-stores <stores.xml>               Add stores in this stores.xml
 --ascii                                 Fetch keys as ASCII
 --delete-partitions <Integer:           Delete partitions
   partition-ids>
@@ -30,4 +34,19 @@ bc.
 --url <bootstrap-url>                   [REQUIRED] bootstrap URL
 
 
-h2. Deleting stores
+h2. Functionality
+h3. Deleting stores
+
+To delete a store, use the @--delete-store@ option e.g., 
+
+@./bin/voldemort-admin-tool.sh --url tcp://foo:6666 --delete-store bar@ 
+
+*Note, for read/write stores this doesn't delete the data in the stores.*
+
+h3. Adding stores
+
+To add stores, use @--add-stores@ option e.g.,
+
+@./bin/voldemort-admin-tool.sh --url tcp://foo:6666 --add-stores new-stores.xml@
+
+This will add all stores specified in new-stores.xml (note: this means new-stores.xml can only contain descriptions for new stores)
