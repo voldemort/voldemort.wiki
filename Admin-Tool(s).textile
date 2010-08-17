@@ -1,0 +1,3 @@
+h1. What is it
+
+Since 0.60, Voldemort has included an admin protocol that could be used for functionality such as streaming and migrating partitions e.g., for rebalancing and changing metadata e.g., adding new machines to the cluster or adding new stores. 
