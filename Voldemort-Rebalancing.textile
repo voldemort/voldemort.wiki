@@ -21,7 +21,7 @@ Voldemort Rebalancing need to handle few things
 
 h2. Rebalancing Process.
 
-!VoldemortRebalancing.jpg!
+!http://i926.photobucket.com/albums/ad101/bbansal/VoldemortRebalancing.jpg!
 
 h3. Steps
 
