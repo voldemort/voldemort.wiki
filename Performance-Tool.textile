@@ -142,17 +142,17 @@ Option                    Description
 
 </code></pre>
 
-This functionality was added to the tool to allow complex single store operations which go beyond read, write, update or delete. For example, we can now do a read, followed by manipulation of the value as one single operation. The
+This functionality was added to the tool to allow complex single store operations which go beyond read, write, update or delete. For example, we can now do a read, followed by manipulation of the value as one single operation. 
 
 
 h5. Example
 
 No documentation is complete without an example showing the tool in action. For this example say we intend to benchmark Voldemort for storing profiles of users. A profile is roughly 10 KB and production throughput has been observed to be around 100 profiles/sec.
 
-a) In the warm-up phase we'll insert 500,000 profiles with value size 10KB. (--record-count 500000 --value-size 10240 )
-b) In the benchmark phase we'll run a million operations (--ops-count 1000000). In this scenario we would expect a read heavy workload and a small proportion of updates (since profiles are rarely updated but read multiple times) (-r 90 -m 10)
-c) We want to find the latency figures while keeping the throughput fixed (--target-throughput 100)
-d) And since this is run against a production cluster with an existing store ... (--url tcp://prod:6666 --store-name profiles)
+a) In the warm-up phase we'll insert 500,000 profiles (--record-count 500000) with value size 10KB.  ( \--value-size 10240 )
+b) In the benchmark phase we'll run a million operations ( \--ops-count 1000000 ). In this scenario we would expect a read heavy workload and a small proportion of updates (since profiles are rarely updated but read multiple times) (-r 90 \-m 10)
+c) We want to find the latency figures while keeping the throughput fixed ( \--target-throughput 100)
+d) And since this is run against a production cluster with an existing store ... ( \--url tcp://prod:6666 --store-name profiles)
 
 The overall command would be
 <pre><code>
