@@ -11,7 +11,7 @@ h3. Major changes
 If you're a feature owner, please fill in the boxes with '?' and add any additional comments. Data in comments would become a part of the release notes.
 
 {background:#ddd}.|Feature|Owner(s)|Code Reviewed By|Unit Testing|Integration/Performance Testing|Comments|
-|Admin/Streaming APIs| Alex |Jay, Bhupesh| Complete | In progress, must test performance when key order doesn't match disk order (e.g. real data sets). | Adds support for updating/retrieving metadata, streaming keys and entries from/to servers, deleting entries on servers, providing Java classes as filters for streaming/deletion. |
+|Admin/Streaming APIs| Alex |Jay, Bhupesh| Complete | Preliminary performance tests complete. It's clear that when disk order doesn't match key order, the performance degrades. Presently doing profiling to ensure there are no other bottlenecks. | Adds support for updating/retrieving metadata, streaming keys and entries from/to servers, deleting entries on servers, providing Java classes as filters for streaming/deletion. |
 | EC2 Testing ("Issue 53":http://code.google.com/p/project-voldemort/issues/detail?id=53) | Kirk   | Bhupesh, Jay | Includes @voldemort.utils.SmokeTest@ that performs a basic test of connecting to EC2 | Testing is handled via Hudson's "EC2PerformanceTest":http://test.project-voldemort.com:8080/job/EC2PerformanceTest/lastSuccessfulBuild project |Please see "this wiki page":http://wiki.github.com/kirktrue/voldemort/ec2-testing-infrastructure for more detail |
 | Views | Jay            |needed | yes                    |currently experimental, so no serious integration or performance testing||
 | Interpolation search for RO stores | Jay | Alex | yes | perf tests needed (jay will do it)|  |
