@@ -42,5 +42,5 @@ Hinted Handoff is extremely useful when dealing with a multiple datacenter envir
 
 h1. Open Questions
 
-* Exactly what duration failures is hinted handoff best for i.e., is adequate for small (~few minutes) durations, medium durations (~thirty minutes to few hours), or longer term (days? even weeks?)?
+* Exactly what duration failures is hinted handoff best for i.e., is adequate for small (~few minutes) durations, medium durations (~thirty minutes to few hours), or longer term (days?)?
 ** What additional consistency mechanism are needed to cover the other cases (Merkle Trees? Pro-active read-repair?)?
