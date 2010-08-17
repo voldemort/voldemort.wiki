@@ -9,35 +9,30 @@ The execution of each of the above mentioned modes is broken up into 2 phases - 
 h5. Local Mode
 
 Let us start by explaining options available for the local mode only
-<pre>
-<code>
+<pre><code>
 Option               Description
 ------               -----------
 --storage-engine     The storage engine which we would like to benchmark ( mysql, bdb, memory).
 --keyType            The serialization format of the key (string, json-int, json-string, identity). We generate arbitrary keys during the warm-up and benchmark phase.
-</code>
-</pre>
+</code></pre>
 
 h5. Remote Mode
 
 The following commands allow us to run our tests against an existing store on a remote Voldemort cluster.
-<pre>
-<code>
+<pre><code>
 Option               Description
 ------               -----------
 --url                The Voldemort server url (Example : tcp://hogwards.edu:6666)
 --store-name         The name of the store (Duh!)
 --handshake          Performs some basic tests against the store to check if it is running and we have the correct key/value serialization format.
-</code>
-</pre>
+</code></pre>
 
 h5. Others
 
 The following options are applicable to both remote and local mode.
 
 a) *Basic features*
-<pre>
-<code>
+<pre><code>
 Option               Description
 ------               -----------
 --ops-count <no>     The total number of operations (delete, read, write, update) to perform during the benchmark phase
@@ -47,26 +42,22 @@ Option               Description
 --threads <no>       This represents the number of client threads we use during the complete test.
 --value-size <no>    The size of the value in bytes. We use this during the warm-up phase to generate random values and also during write operations of the benchmark
                      phase. Default is set to 1024 bytes.
-</code>
-</pre>
+</code></pre>
 
 b) *Operations*
-<pre>
-<code>
+<pre><code>
 Option               Description
 ------               -----------
 -d <percent>         execute delete operation [<percent> : 0 - 100]
 -m <percent>         execute update (read+write) operation  [<percent> : 0 - 100]
 -r <percent>         execute read operations [<percent> : 0 - 100]
 -w <percent>         execute write operations [<percent> : 0 - 100]
-</code>
-</pre>
+</code></pre>
 
 The sum of all the above numbers (<percent>) should be 100. This is the percentage of the \--ops-count highlighted in (a). For example if the target application is read intensive (like photo tagging), we can set the \-r 95 \-m 5. If the application is write intensive, we can set \-w 95 \-r 5.
 
 c) *Record selection*
-<pre>
-<code>
+<pre><code>
 Option               Description
 ------               -----------
 --record-selection   Selection of the key during benchmark phase can follow a certain distribution. We support zipfian, latest (zipfian except that the most recently
@@ -75,14 +66,12 @@ Option               Description
 --request-file       This is a file containing a list of keys (one key per line) on which we would like to run the benchmark phase. The benchmark phase generates its
                      ops-count number of operations from list of keys only. Setting this file overrides the --record-selection parameter.
 
-</code>
-</pre>
+</code></pre>
 
 For example, if we are using Voldemort for storing all the status updates of a social network, the record selection would match the 'latest' distribution since people tend to read the latest statuses. Also since these apps tend to be read heavy the parameters would be \-r 95 \-w 5 \--record-selection latest
 
 d) *Monitoring and Results*
-<pre>
-<code>
+<pre><code>
 Option               Description
 ------               -----------
 --interval <sec>     Since both the warm-up and benchmark phase tend to be time consuming, we can get status information (number of operations completed and current throughput)
@@ -92,13 +81,11 @@ Option               Description
 --verify             Verify the read values - This works only when the warm-up phase was run by us. If the value is wrong we log it as an error
 --metric-type        The final results at the end of benchmark can be dumped as a latency histogram or only summary (mean, median, 95th, 99th latency). In the
                      histogram mode we also display the number of errors found during verification of reads (--verify). Options - [histogram | summary]
-</code>
-</pre>
+</code></pre>
 
 
 e) *Extra*
-<pre>
-<code>
+<pre><code>
 Option                    Description
 ------                    -----------
 --percent-cached <no>     We can make some percentage of the requests to come from a previously requested key whose value would be cached in the tool itself. This can help in
@@ -108,18 +95,15 @@ Option                    Description
                           number of operations per second. For example, to generate a latency versus throughput curve, you can try different target throughputs, and measure the
                           resulting latency for each.
 --prop-file               All the above mentioned properties can be mentioned in a single property file. The format of the file is "key1=value1 \n key2=value2 ..."
-</code>
-</pre>
+</code></pre>
 
 f) *Plugins*
-<pre>
-<code>
+<pre><code>
 Option                    Description
 ------                    -----------
 --plugin-class            The name of the class which implements the "WorkloadPlugin" interface. Providing an implementation allows you to take control of the operations
                           during the benchmark phase and also the records inserted during warm-up phase.
-</code>
-</pre>
+</code></pre>
 
 This functionality was added to the tool to allow complex single store operations which go beyond read, write, update or delete. For example, we can now do a read, followed by manipulation of the value as one single operation. The
 
@@ -134,8 +118,7 @@ c) We want to find the latency figures while keeping the throughput fixed (--tar
 d) And since this is run against a production cluster with an existing store ... (--url tcp://prod:6666 \--store-name profiles)
 
 The overall command would be
-<pre>
-<code>
+<pre><code>
 ./bin/voldemort-performance-tool.sh --record-count 500000
                                     --value-size 10240
                                     --ops-count 1000000
@@ -143,11 +126,9 @@ The overall command would be
                                     --url tcp://prod:6666
                                     --store-name profiles
                                     -r 90 -m 10
-</code>
-</pre>
+</code></pre>
 The result would look as follows. Lines starting with \[reads\] are all figures related the 900000 (90% of million operations) read operation, while \[transactions\] are the ones related to updates.
-<pre>
-<code>
+<pre><code>
 [reads]	Operations: 900000
 [reads]	Average(ms): 19.95947426067908
 [reads]	Min(ms): 0
@@ -162,17 +143,14 @@ The result would look as follows. Lines starting with \[reads\] are all figures 
 [transactions]	Median(ms): 6
 [transactions]	95th(ms): 48
 [transactions]	99th(ms): 312
-</code>
-</pre>
+</code></pre>
 
 h5. In Code
 
 Some simulations tend to be feature heavy and it gets difficult to maintain the command line options. The solution to this is to incorporate the tool in other programs where we can change the parameters programmatically. This can also help if we intend to run multiple simulations.
 
 The following example helps us draw a plot of median latency versus number of client threads (for read operations only):
-<pre>
-<code>
-
+<pre><code>
 Benchmark benchmark = new Benchmark();
 Props workLoadProps = new Props();
 
@@ -215,11 +193,9 @@ for(int threads = 10; threads <= 100; threads += 10) {
 			     + "\t" + result.medianLatency);
     }    
 }
-
 // Close the benchmark
 benchmark.close();
-</code>
-</pre>
+</code></pre>
 
 h5. Restrictions
 
