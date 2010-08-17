@@ -1,5 +1,9 @@
 Here is some information about creating a new client for Voldemort. Writing a client for a master-free distributed system is definitely more difficult then one that talks only to a centralized server. Nonetheless, we have done what we can to keep it from being too hard. A complete pure-python implementation is only about 300 lines of code, most of which went to xml parsing and protocol buffer object creation (see src/python/voldemort.py for the python client).
 
+Note that there are two options. One is to write a client from scratch in the language you want to support. The other is to embed an existing client. The Java client is mature and obviously embeds naturally in any of the JVM-based languages (jruby, groovy, scala, jpython, etc.). There is a new C++ client which should be reasonably easy to embed in any of the C-based interpreters (Python, PHP, Ruby, Perl, etc.), though it is still very new so may have rough edges.
+
+The rest of this discussion assumes you are writing a client from scratch.
+
 First, it is worth establishing some terminology:
 <ol><li><i>Routing</i> is what we call the process of delivering a request to the appropriate Voldemort nodes. Routing can be done either on the client side or the server side. If routing is done on the client side the client must calculate the a list of the appropriate servers on which to store or retrieve a given key and then deliver/request the value to/from those nodes. If routing is done on the server side, the client just makes the request to a random node and that node handles the routing of the request. Each request comes with a should_route flag telling whether or not the server is expected to reroute the request.
 </li>
