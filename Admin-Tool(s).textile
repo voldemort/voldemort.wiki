@@ -1,4 +1,4 @@
-h1. What are they
+h1. Admin Tool(s)
 
 Since 0.60, Voldemort has included an admin protocol that could be used for functionality such as streaming and migrating partitions and changing metadata e.g., adding new machines to the cluster or adding new stores. Initially this was meant for operations such as node-to-node gossip and rebalancing. Recently command line tools have been added to make it easy to use this functionality.
 
