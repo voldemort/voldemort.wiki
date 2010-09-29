@@ -1,0 +1,1 @@
+I've thrown up a simple (but complete) java implementation at [[http://www.fishdan.com/2010/09/simple-versioning-implementation-of.html ]]
