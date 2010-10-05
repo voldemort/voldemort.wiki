@@ -2,6 +2,7 @@ warning: This is a work in progress and is not necessarily correct or complete. 
 
 The client currently has the following prerequisites:
 * Linux only so far
+* Boost (with asio)
 * Google protobuf
 * Expat xml parser
 
