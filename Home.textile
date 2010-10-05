@@ -1,6 +1,2 @@
 Welcome to the voldemort wiki. Feel free to add or edit pages for anything you think would be useful.
 
-* Server
-
-* Client
-[[Building the C++ client]]
