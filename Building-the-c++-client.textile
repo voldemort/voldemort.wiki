@@ -2,9 +2,9 @@ warning: This is a work in progress and is not necessarily correct or complete. 
 
 The client currently has the following prerequisites:
 * Linux only so far
-* Boost (with asio)
-* Google protobuf
-* Expat xml parser
+* Boost (with asio) (install Boost-ALL with your package manager)
+* Google protobuf  (install protobuf with your package manager)
+* Expat xml parser (install libexpat1-dev  with your package manager)
 
 You must have libtool and automake installed to compile.
 
