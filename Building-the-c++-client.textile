@@ -15,5 +15,8 @@ _jay@jay-desktop:~/src/voldemort-0.81/clients/cpp$ ./autogen.sh
 ./autogen.sh: 49: aclocal: not found_
 Then you need to install automake.
 
+I get the following error while compiling:
+stress.cpp: In function ‘int main(int, char**)’:
+stress.cpp:121: error: ‘memset’ was not declared in this scope
 
-
+Since this is only part of the utilities this probably isn't a big deal.
