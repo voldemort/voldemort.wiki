@@ -4,3 +4,13 @@ The client currently has the following prerequisites:
 * Linux only so far
 * Google protobuf
 * Expat xml parser
+
+You must have libtool installed to compile.
+
+It currently does not compile on Ubuntu 10.04:
+
+jay@jay-desktop:~/src/voldemort-0.81/clients/cpp$ ./autogen.sh 
+./autogen.sh: 49: aclocal: not found
+
+
+
