@@ -1,0 +1,5 @@
+* [[Hadoop Summit 2010 | http://www.slideshare.net/ydn/6-data-applicationlinkedinhadoopsummmit2010]]
+* [[NoSQL SF | http://www.vimeo.com/5187210 ]]
+* [[SDForum | http://www.sdforum.org/index.cfm?fuseaction=Document.filterdocumentlist&topicRadio=Topic&topicOnly=32&docPublishYear=getAllYears]]
+* [[NoSQL Oakland | http://behemoth.strlen.net/~alex/Voldemort_NoSQL_Oakland.ppt]]
+* [[QCon 2009 | http://qconsf.com/sf2009/file?path=/qcon-sanfran-2009/slides/JayKreps_ProjectVoldemortScalingSimpleStorageAtLinkedIn.pdf]] 
