@@ -1,2 +1,7 @@
 Welcome to the voldemort wiki. Feel free to add or edit pages for anything you think would be useful.
 
+
+Note -- actual wiki pages live here (the link is a bit hidden) 
+
+[[http://github.com/voldemort/voldemort/wiki/_pages]]
+
