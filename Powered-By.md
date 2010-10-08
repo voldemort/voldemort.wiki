@@ -2,7 +2,7 @@ Applications and organizations using Voldemort include :
 
 * [[LinkedIn|http://linkedin.com]]
       * Read-write stores - LinkedIn Signal
-      * Read-only stores - People you may know, Jobs For You
+      * Read-only stores - People you may know, Jobs For You, Who's viewed My Profile?
 
 * [[GOGII |http://www.textplus.com]]
       * Read-write stores - message storage for all conversations and communities
