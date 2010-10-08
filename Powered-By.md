@@ -1,7 +1,7 @@
 Applications and organizations using Voldemort include :
 
 * [[LinkedIn|http://linkedin.com]]
-     * Read-write stores - LinkedIn Signal, News, Security
+     * Read-write stores - LinkedIn Signal, News, Security, Thumbnails for sharing
      * Read-only stores - People you may know, Jobs For You, Who's viewed My Profile?
 
 * [[GOGII |http://www.textplus.com]]
