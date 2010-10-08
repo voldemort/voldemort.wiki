@@ -12,6 +12,6 @@ Applications and organizations using Voldemort include :
      * Part of their e-commerce transactional system
      * http://www.infoq.com/presentations/Project-Voldemort-at-Gilt-Groupe
 
-* [[kaChing | www.kaching.com]]
+* [[kaChing | http://www.kaching.com]]
      * http://eng.kaching.com/2010/01/voldemort-in-wild.html
 
