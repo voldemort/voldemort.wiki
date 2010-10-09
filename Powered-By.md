@@ -15,3 +15,7 @@ Applications and organizations using Voldemort include :
 * [[kaChing | http://www.kaching.com]]
      * http://eng.kaching.com/2010/01/voldemort-in-wild.html
 
+* [[Jive software | www.jivesoftware.com]]
+     * http://www.jivesoftware.com/jivespace/blogs/jivespace/2010/07/29/the-jive-sbs-cache-redesign-part-3
+
+
