@@ -22,3 +22,9 @@ Otherwise of course all the standard autotools features should work.
 <h3>Mac OS X 10.5</h3>
 
 TBD.  
+
+<h3>FAQ</h3>
+
+Q) What do I do if I get the following while running autogen.sh ?
+./autogen.sh: 49: aclocal: not found_
+A) Install automake
