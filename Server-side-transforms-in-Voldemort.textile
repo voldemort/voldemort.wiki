@@ -4,50 +4,7 @@ Similarly for the put() API, if some filters need to be applied on (existing val
 
 If an application needs to support server-side transforms on a store, then it can define a 'view' on the store. For filtering in the get() API, the storeToView() method will apply the transforms on the values fetched from the store. For filtering in the put() API, the viewToStore() method will apply the transforms on the old+new data before writing it to the store.
 
-<h2>Proposal 1 </h2>
-
-<b>If server-side transforms are implemented in the following way, the rest of the stores, current StoreClients are untouched. </b>
-
-<h3> View related changes </h3>
-
-Both viewToStore() and storeToView() APIs will take in transforms
-
-<bc>
-   * public V storeToView(Store<K, S> targetStore, K k, S s, T t)  throws UnsupportedViewOperationException;
-
-   * public S viewToStore(Store<K, S> targetStore, K k, V v, T t) throws UnsupportedViewOperationException;
-</bc>
-
-Define a <b>new interface</b> -  ViewStoreClient<K, V, T> just like StoreClient<K, V> with following API additions
-
-<bc>
-   * public Versioned<V> get(K key, T transforms);
-
-   * public Map<K, Versioned<V>> getAll(Iterable<K> keys, Map<K, T> transforms);
-
-   * public void put(K key, V value, T transforms);
-</bc>
-
-Define a <b>new interface</b> - ViewStorageEngine<K, V, T> with following API changes to StorageEngine<K, V>
-
-<bc>
-    * public List<Versioned<V>> get(K key, T transforms) throws VoldemortException;
-
-    * public Map<K, List<Versioned<V>>> getAll(Iterable<K> keys, Map<K, T> transforms) throws VoldemortException;
-
-    * public void put(K key, Versioned<V> value, T transforms) throws VoldemortException;
-</bc>
-
-Change the StorageConfiguration interface to <b>add</b> a new method - 
-<bc>
-    * public StorageEngine<ByteArray, byte[], byte[]> getViewStore(String name);
-</bc>
-
-The above get(), getAll(), put() APIs will apply the transforms on the values as defined by the storeToView() and viewToStore()  methods in the view. And since there is a different StorageEngine interface for views, it will have to be handled in a special way in internal code
-
-<h2>Proposal 2 </h2>
-
-<b>If server-side transforms are implemented in the following way, all the stores AND current StoreClients need to be changed. Since the transforms can only be applied in the presence of a view over a store, all the changes to the stores (except the ViewStorageEngine) and store clients are redundant. </b>
+The following changes were made : 
 
 <h3> View related changes </h3>
 
@@ -81,4 +38,3 @@ Make the following API changes to Store<K, V>
     * public void put(K key, Versioned<V> value, T transforms) throws VoldemortException;
 </bc>
 
-Except the ViewStorageEngine, the transforms are useless for all stores/storage engines and Store Clients.
