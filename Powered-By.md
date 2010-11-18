@@ -12,10 +12,10 @@ Applications and organizations using Voldemort include :
      * Part of their e-commerce transactional system
      * http://www.infoq.com/presentations/Project-Voldemort-at-Gilt-Groupe
 
-* [[kaChing | http://www.kaching.com]]
+* [[Wealthfront | http://www.wealthfront.com]]
      * http://eng.kaching.com/2010/01/voldemort-in-wild.html
 
-* [[Jive software | www.jivesoftware.com]]
+* [[Jive Software | http://www.jivesoftware.com]]
      * http://www.jivesoftware.com/jivespace/blogs/jivespace/2010/07/29/the-jive-sbs-cache-redesign-part-3
 
 
