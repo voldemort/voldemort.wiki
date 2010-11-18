@@ -10,5 +10,5 @@ Applications and organizations using Voldemort include :
 * [[ Wealthfront | http://www.wealthfront.com ]]
     * [[ Voldemort in the Wild | http://eng.wealthfront.com/2010/01/voldemort-in-wild.html ]]
 * [[ Jive Software | http://www.jivesoftware.com ]]
-    * Jive's SBS cache redesign using Voldemort described in three segments: [[ part 1 | https://community.jivesoftware.com/blogs/jivespace/2010/07/27/the-jive-sbs-cache-redesign-part-1 ]],  [[ part 2 | https://community.jivesoftware.com/blogs/jivespace/2010/07/28/the-jive-sbs-cache-redesign-part-2 ]] and  [[ part 3 | https://www.jivesoftware.com/jivespace/blogs/jivespace/2010/07/29/the-jive-sbs-cache-redesign-part-3 ]]
+    * Jive's SBS cache redesign using Voldemort described in three segments: [[ part 1 | https://community.jivesoftware.com/blogs/jivespace/2010/07/27/the-jive-sbs-cache-redesign-part-1 ]],  [[ part 2 | https://community.jivesoftware.com/blogs/jivespace/2010/07/28/the-jive-sbs-cache-redesign-part-2 ]] and  [[ part 3 | https://community.jivesoftware.com/blogs/jivespace/2010/07/29/the-jive-sbs-cache-redesign-part-3 ]]
 
