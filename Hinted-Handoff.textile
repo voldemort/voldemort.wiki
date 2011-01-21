@@ -28,7 +28,7 @@ ProximityHandoffStrategy -- Like HandoffToAnyStrategy but will route the hints a
 
 h1. Configuration
 
-To enable hinted handoff, specify the strategy type in a store definition -- in stores.xml for the appropriate stores --
+To enable hinted handoff, specify the strategy type in a store definition - in stores.xml for the appropriate stores -
 
 <code>
     <hinted-handoff-strategy>proximity-handoff</hinted-handoff-strategy>
