@@ -19,12 +19,12 @@ Hinted handoff is not enabled by default
 
 The strategy of which decides which live replica receives a request is a pluggable parameter. There are several implementations:
 
-HandoffToAnyStrategy -- This is the original strategy. Here we choose
+any-handoff (HandoffToAnyStrategy) -- This is the original strategy. Here we choose
 a random live node in the cluster and hand the request off to it. <b>Note:</b> there may be scalability issues with this specific pattern in larger (> 15 nodes per datacenter) clusters.
 
-ConsistentHandoffStrategy -- Handoff to any of the <code>replica-factor</code> nodes adjacent to the failed node in the ring, the list being static and predetermined.
+consistent-handoff (ConsistentHandoffStrategy) -- Handoff to any of the <code>replica-factor</code> nodes adjacent to the failed node in the ring, the list being static and predetermined.
 
-ProximityHandoffStrategy -- Like HandoffToAnyStrategy but will route the hints according to the zone proximity to the client's zone (data-center) id. Useful if all clients in a specific zone fail, for example.
+proximity-handoff (ProximityHandoffStrategy) -- Like HandoffToAnyStrategy but will route the hints according to the zone proximity to the client's zone (data-center) id. Useful if all clients in a specific zone fail, for example.
 
 h1. Configuration
 
