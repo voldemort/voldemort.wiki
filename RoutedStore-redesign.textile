@@ -1,4 +1,6 @@
-h3. Overview
+h1. Overview
+
+The RoutedStore class is an integral part of the Voldemort client that helps implement its distributed design. As per its name, RoutedStore contains the internal logic to _route_ a client request to a given _store_; the request may need to be satisfied by one or more nodes. For each request, RoutedStore handles the client request communication with the appropriate nodes. For each node, RoutedStore will set up and execute the request, wait for the response, verify the correct number of responses were received, perform supplementary bookkeeping and recovery logic. It performs all of this in parallel for each node.   
 
 It has been noted that the previous thread pool-based implementation of "RoutedStore":http://github.com/voldemort/voldemort/blob/master/src/java/voldemort/store/routed/ThreadPoolRoutedStore.java suffered from two main problems:
 
@@ -8,6 +10,8 @@ It has been noted that the previous thread pool-based implementation of "RoutedS
 To fix the second problem, we've discussed implementing a non-blocking model for client requests by overhauling the socket layer to use NIO. This is detailed in the [[SocketStore redesign]] wiki page. 
 
 For the first problem, we're looking to model the operations (get, getVersions, getAll, delete, and put) via a processing "pipeline":http://en.wikipedia.org/wiki/Pipeline_%28software%29, making the discrete actions comprising the entire process clearly defined, (more) easily understandable, and reusable.
+
+h1. Configuration
 
 Let's first mention how to enable the pipeline routed store in your application:
 
@@ -27,9 +31,9 @@ enable.pipeline.routed.store=true
 
 Note: as of 0.90, @enable_pipeline_routed_store@ (client) and @enable.pipeline.routed.store@ (server) default to @true@.
 
-Let's discuss some of the classes/interfaces.
-
 h1. Classes/Interfaces
+
+Let's discuss some of the classes/interfaces.
 
 h3. Action
 
@@ -105,68 +109,6 @@ It includes the Node and request time as these are needed by the FailureDetector
 Response instances are stored in the PipelineData to represent the responses to requests made during execution of the Pipeline.
 
 This class uses generics for the value to support the return types used by the different operations. Often the key type is simply ByteArray, but in the case of the "get all" operation, the key is actually an Iterable.
-
-h1. Example Process Pipeline: Get
-
-Let's now take a look at how the processing pipeline works for the "get" operation.
-
-Here's a very simplified version of how the get operation from RoutedStore looks now (unholy amounts of generics omitted):
-
-<pre>
-public List<Versioned<byte[]>> get(final ByteArray key) {
-    BasicPipelineData pipelineData = new BasicPipelineData();
-    Pipeline pipeline = new Pipeline(Operation.GET, timeoutMs, TimeUnit.MILLISECONDS);
-
-    pipeline.addEventAction(Event.STARTED, new ConfigureNodes());
-    pipeline.addEventAction(Event.CONFIGURED, new PerformParallelRequests());
-    pipeline.addEventAction(Event.RESPONSE_RECEIVED, new AcknowledgeResponse());
-    pipeline.addEventAction(Event.INSUFFICIENT_SUCCESSES, new PerformSerialRequests());
-
-    if(repairReads)
-        pipeline.addEventAction(Event.RESPONSES_RECEIVED, new ReadRepair());
-
-    pipeline.execute();
-
-    if(pipelineData.getFatalError() != null)
-        throw pipelineData.getFatalError();
-
-    List<Versioned<byte[]>> results = new ArrayList<Versioned<byte[]>>();
-
-    for(Response response: pipelineData.getResponses()) {
-        List<Versioned<byte[]>> value = response.getValue();
-
-        if(value != null)
-            results.addAll(value);
-    }
-
-    return results;
-}
-</pre>
-
-Here's a brief run down of each of the actions. 
-
-First, "ConfigureNodes":https://github.com/voldemort/voldemort/blob/master/src/java/voldemort/store/routed/action/ConfigureNodes.java is called in response to the Event.STARTED event. It is tasked with determining the nodes used by the operation's key. The nodes are determined and stored in the PipelineData instance used by all of the Actions in the pipeline. If there aren't enough nodes, an Event.ERROR is pushed onto the event queue and processing is complete. Otherwise our pre-configured next event (Event.CONFIGURED) is pushed onto the event queue.
-
-If all goes well, the "PerformParallelRequests":https://github.com/voldemort/voldemort/blob/master/src/java/voldemort/store/routed/action/PerformParallelRequests.java action is invoked. It is in charge of initiating all the asynchronous requests to the nodes relevant to the key. We also keep track of the number of requests we're making so that later we can determine how many have arrived. Notice too that there's a bit of logic to handle the case where the preferred number of responses is 0. That is, in some cases we don't care what the responses are. (To be honest, I'm not sure what that case is, but it's in the original code as well.)
-
-At this point we've initiated the get requests asynchronously and are awaiting responses. The Pipeline logic uses a BlockingQueue causing it to block until an event is received. The NonblockingStore call contains a callback object which will call back into the Pipeline when a response is received, generating an event (Event.RESPONSE_RECEIVED) that will cause the Pipeline to unblock and proceed to process it.
-
-Processing of received responses is done via the "AcknowledgeResponse":https://github.com/voldemort/voldemort/blob/master/src/java/voldemort/store/routed/action/AcknowledgeResponse.java action. This is probably the most complicated logic in any of the Action implementations, and thus deserves some explanation.
-
-First, we need to increment our internal counter of received responses (we'll use it later on).
-
-Second, we distinguish between failed responses and successful responses. In the case of a failure we record the error in the PipelineData (for possible later use) and in some cases record the error with the FailureDetector. In the case of success, we increment our success counter, add the received response to our list, and update the FailureDetector.
-
-Thirdly, if we've received as many responses as we've requested *and* our number of successes isn't what we require, we can do one of two things:
-
-# Try to invoke another Action. This is used in an attempt to perform serial requests to auxiliary nodes in an attempt to meet our required number of successes. More on that later.
-# Otherwise, simply give up with a fatal error.
-
-Fourthly(?), if we've succeeded in receiving responses from our preferred number of nodes, then move to the next event. (isComplete is used to prevent any future responses from causing the "completeEvent" from being added again.)
-
-The next event--if our requests were successful--is to perform "read repair":https://github.com/voldemort/voldemort/blob/master/src/java/voldemort/store/routed/action/ReadRepair.java, though I won't explain that here. However, if the number of successes from our first batch of asynchronous requests was less than required, we attempt to perform some "catch up" requests serially by executing the "PerformSerialRequests":https://github.com/voldemort/voldemort/blob/master/src/java/voldemort/store/routed/action/PerformSerialRequests.java action. The logic is pretty much a blend of PerformParallelRequests and AcknowledgeResponse in one class.
-
-And that's the end of processing of the "get" request.
 
 h1. Comments, Criticisms, Etc.
 
