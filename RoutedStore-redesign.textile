@@ -151,7 +151,7 @@ If all goes well, the "PerformParallelRequests":https://github.com/voldemort/vol
 
 At this point we've initiated the get requests asynchronously and are awaiting responses. The Pipeline logic uses a BlockingQueue causing it to block until an event is received. The NonblockingStore call contains a callback object which will call back into the Pipeline when a response is received, generating an event (Event.RESPONSE_RECEIVED) that will cause the Pipeline to unblock and proceed to process it.
 
-Processing of received responses is done via the "AcknowledgeResponse":http://github.com/kirktrue/voldemort/blob/new-routedstore/src/java/voldemort/store/routed/action/AcknowledgeResponse.java action. This is probably the most complicated logic in any of the Action implementations, and thus deserves some explanation.
+Processing of received responses is done via the "AcknowledgeResponse":https://github.com/voldemort/voldemort/blob/master/src/java/voldemort/store/routed/action/AcknowledgeResponse.java action. This is probably the most complicated logic in any of the Action implementations, and thus deserves some explanation.
 
 First, we need to increment our internal counter of received responses (we'll use it later on).
 
