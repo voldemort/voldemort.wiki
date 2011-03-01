@@ -56,10 +56,10 @@ Pipeline includes two addEvent methods:
 <pre>
 public void addEvent(Event event);
 
-public void addEvent(Event event, Object data);
+public void addEvent(Event event, Action action);
 </pre>
 
-Both forms take an "Event":https://github.com/voldemort/voldemort/blob/master/src/java/voldemort/store/routed/Pipeline.java#L67 that describes the event that was received. The second form takes an 'event data' object that is some data specific to the event. It is assumed that the event handler will know what type of data is to be passed (if any).
+Both forms take an "Event":https://github.com/voldemort/voldemort/blob/master/src/java/voldemort/store/routed/Pipeline.java#L50 that describes the event that was received. The second form takes an action that should be executed in response to receiving the event.
 
 <pre>
 public void execute();
