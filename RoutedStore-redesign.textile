@@ -38,7 +38,7 @@ An "Action":https://github.com/voldemort/voldemort/blob/master/src/java/voldemor
 <pre>
 public interface Action {
 
-    public void execute(Pipeline pipeline, Object eventData);
+    public void execute(Pipeline pipeline);
 
 }
 </pre>
@@ -78,11 +78,12 @@ public enum Event {
     CONFIGURED,
     COMPLETED,
     INSUFFICIENT_SUCCESSES,
-    RESPONSE_RECEIVED,
+    INSUFFICIENT_ZONES,
     RESPONSES_RECEIVED,
-    NOP,
     ERROR,
-    MASTER_DETERMINED;
+    MASTER_DETERMINED,
+    ABORTED,
+    HANDOFF_FINISHED;
 
 }
 </pre>
