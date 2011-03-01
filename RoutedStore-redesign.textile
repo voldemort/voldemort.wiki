@@ -13,11 +13,7 @@ For the first problem, we're looking to model the operations (get, getVersions, 
 
 h1. Configuration
 
-Let's first mention how to enable the pipeline routed store in your application:
-
-h3. Enabling the Pipeline RoutedStore
-
-For Voldemort clients, simply set the following property in your client configuration:
+Let's first mention how to enable the pipeline routed store in your application. For Voldemort clients, simply set the following property in your client configuration:
 
 <pre>
 enable_pipeline_routed_store=true
