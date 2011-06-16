@@ -1,4 +1,4 @@
-h1. Overview
+h1. Pipeline Routed Store - Routing layer
 
 The RoutedStore class is an integral part of the Voldemort client that helps implement its distributed design. As per its name, RoutedStore contains the internal logic to _route_ a client request to a given _store_; the request may need to be satisfied by one or more nodes. For each request, RoutedStore handles the client request communication with the appropriate nodes. For each node, RoutedStore will set up and execute the request, wait for the response, verify the correct number of responses were received, perform supplementary bookkeeping and recovery logic. It performs all of this in parallel for each node.   
 
