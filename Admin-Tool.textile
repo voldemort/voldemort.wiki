@@ -1,15 +1,11 @@
-h1. Admin Tool(s)
+h1. VOLDEMORT ADMIN TOOL
 
-Since 0.60, Voldemort has included an admin protocol that could be used for functionality such as streaming and migrating partitions and changing metadata e.g., adding new machines to the cluster or adding new stores. Initially this was meant for operations such as node-to-node gossip and rebalancing. Recently command line tools have been added to make it easy to use this functionality.
+The Voldemort admin tool allows you to run administrative commands such as streaming and migrating partitions , changing metadata e.g., adding new machines to the cluster or adding new stores. 
 
-This requires a recent version of Voldemort. Cloning master is one way:
+h2. COMMANDS SUPPORTED
 
-@git clone git://github.com/voldemort/voldemort.git@
+h3. CHANGE METADATA
 
-h1. Basic admin tool (voldemort-admin-tool.sh) usage
-Commands supported
-------------------
-CHANGE METADATA
 	1) Get metadata from all nodes
 		./bin/voldemort-admin-tool.sh --get-metadata [metadata-key] --url [url]
 	2) Get metadata from a particular node
@@ -27,7 +23,8 @@ CHANGE METADATA
 	8) Clear rebalancing metadata ( server.state & rebalancing.steal.info.key ) on a particular node 
 		./bin/voldemort-admin-tool.sh --clear-rebalancing-metadata --url [url] --node [node-id]
 
-ADD / DELETE STORES
+h3. ADD / DELETE STORES
+
 	1) Add store(s) on all nodes
 		./bin/voldemort-admin-tool.sh --add-stores [xml file with store(s) to add] --url [url]
 	2) Add store(s) on a single node
@@ -45,7 +42,8 @@ ADD / DELETE STORES
 	8) Delete the contents of some partitions ( of some stores ) on a single node
 		./bin/voldemort-admin-tool.sh --delete-partitions [comma-separated list of partitions] --url [url] --node [node-id] --stores [comma-separated list of store names]
 
-STREAM DATA
+h3. STREAM DATA
+
 	1) Fetch keys from a set of partitions [ all stores ] on a node ( binary dump )
 		./bin/voldemort-admin-tool.sh --fetch-keys [comma-separated list of partitions with no space] --url [url] --node [node-id]
 	2) Fetch keys from a set of partitions [ all stores ] on a node ( ascii enabled )
@@ -65,13 +63,15 @@ STREAM DATA
 	9) Update entries for a set of stores using the output from a binary dump fetch entries
 		./bin/voldemort-admin-tool.sh --update-entries [folder path from output of --fetch-entries --outdir] --url [url] --node [node-id] --stores [comma-separated list of store names]
 
-READ-ONLY OPERATIONS
+h3. READ-ONLY OPERATIONS
+
 	1) Retrieve metadata information of read-only data for a particular node and all stores
 		./bin/voldemort-admin-tool.sh --ro-metadata [current | max | storage-format] --url [url] --node [node-id]
 	2) Retrieve metadata information of read-only data for all nodes and a set of store
 		./bin/voldemort-admin-tool.sh --ro-metadata [current | max | storage-format] --url [url] --stores [comma-separated list of store names]
 
-OTHERS
+h3. OTHERS
+
 	1) Restore a particular node completely from its replicas
 		./bin/voldemort-admin-tool.sh --restore --url [url] --node [node-id]
 	2) Restore a particular node completely from its replicas ( with increased parallelism - 10 ) 
