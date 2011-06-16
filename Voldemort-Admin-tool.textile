@@ -1,4 +1,4 @@
-h1. VOLDEMORT ADMIN TOOL
+h1. Voldemort Admin Tool
 
 The Voldemort admin tool allows you to run administrative commands such as streaming and migrating partitions , changing metadata e.g., adding new machines to the cluster or adding new stores. 
 
