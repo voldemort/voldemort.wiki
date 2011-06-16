@@ -7,47 +7,75 @@ This requires a recent version of Voldemort. Cloning master is one way:
 @git clone git://github.com/voldemort/voldemort.git@
 
 h1. Basic admin tool (voldemort-admin-tool.sh) usage
+Commands supported
+------------------
+CHANGE METADATA
+	1) Get metadata from all nodes
+		./bin/voldemort-admin-tool.sh --get-metadata [metadata-key] --url [url]
+	2) Get metadata from a particular node
+		./bin/voldemort-admin-tool.sh --get-metadata [metadata-key] --url [url] --node [node-id]
+	3) Get metadata from a particular node and store to a directory
+		./bin/voldemort-admin-tool.sh --get-metadata [metadata-key] --url [url] --node [node-id] --outdir [directory]
+	4) Set metadata on all nodes
+		./bin/voldemort-admin-tool.sh --set-metadata [metadata-key] --set-metadata-value [metadata-value] --url [url]
+	5) Set metadata for a particular node
+		./bin/voldemort-admin-tool.sh --set-metadata [metadata-key] --set-metadata-value [metadata-value] --url [url] --node [node-id]
+	6) Check if metadata is same on all nodes
+		./bin/voldemort-admin-tool.sh --check-metadata [metadata-key] --url [url]
+	7) Clear rebalancing metadata ( server.state & rebalancing.steal.info.key ) on all node 
+		./bin/voldemort-admin-tool.sh --clear-rebalancing-metadata --url [url]
+	8) Clear rebalancing metadata ( server.state & rebalancing.steal.info.key ) on a particular node 
+		./bin/voldemort-admin-tool.sh --clear-rebalancing-metadata --url [url] --node [node-id]
 
-h2. Getting help
+ADD / DELETE STORES
+	1) Add store(s) on all nodes
+		./bin/voldemort-admin-tool.sh --add-stores [xml file with store(s) to add] --url [url]
+	2) Add store(s) on a single node
+		./bin/voldemort-admin-tool.sh --add-stores [xml file with store(s) to add] --url [url] --node [node-id]
+	3) Delete store on all nodes
+		./bin/voldemort-admin-tool.sh --delete-store [store-name] --url [url]
+	4) Delete store on a single node
+		./bin/voldemort-admin-tool.sh --delete-store [store-name] --url [url] --node [node-id]
+	5) Delete the contents of the store on all nodes
+		./bin/voldemort-admin-tool.sh --truncate [store-name] --url [url]
+	6) Delete the contents of the store on a single node
+		./bin/voldemort-admin-tool.sh --truncate [store-name] --url [url] --node [node-id]
+	7) Delete the contents of some partitions on a single node
+		./bin/voldemort-admin-tool.sh --delete-partitions [comma-separated list of partitions] --url [url] --node [node-id]
+	8) Delete the contents of some partitions ( of some stores ) on a single node
+		./bin/voldemort-admin-tool.sh --delete-partitions [comma-separated list of partitions] --url [url] --node [node-id] --stores [comma-separated list of store names]
 
-To get help, run @./bin/voldemort-admin-tool.sh --help@ 
+STREAM DATA
+	1) Fetch keys from a set of partitions [ all stores ] on a node ( binary dump )
+		./bin/voldemort-admin-tool.sh --fetch-keys [comma-separated list of partitions with no space] --url [url] --node [node-id]
+	2) Fetch keys from a set of partitions [ all stores ] on a node ( ascii enabled )
+		./bin/voldemort-admin-tool.sh --fetch-keys [comma-separated list of partitions with no space] --url [url] --node [node-id] --ascii
+	3) Fetch entries from a set of partitions [ all stores ] on a node ( binary dump )
+		./bin/voldemort-admin-tool.sh --fetch-entries [comma-separated list of partitions with no space] --url [url] --node [node-id]
+	4) Fetch entries from a set of partitions [ all stores ] on a node ( ascii enabled )
+		./bin/voldemort-admin-tool.sh --fetch-entries [comma-separated list of partitions with no space] --url [url] --node [node-id] --ascii
+	5) Fetch entries from a set of partitions [ all stores ] on a node ( ascii enabled ) and output to a folder
+		./bin/voldemort-admin-tool.sh --fetch-entries [comma-separated list of partitions with no space] --url [url] --node [node-id] --ascii --outdir [directory]
+	6) Fetch entries from a set of partitions and some stores on a node ( ascii enabled )
+		./bin/voldemort-admin-tool.sh --fetch-entries [comma-separated list of partitions with no space] --url [url] --node [node-id] --ascii --stores [comma-separated list of store names] 
+	7) Fetch all keys on a particular node
+		./bin/voldemort-admin-tool.sh --fetch-keys --url [url] --node [node-id]
+	8) Fetch all entries on a particular node
+		./bin/voldemort-admin-tool.sh --fetch-entries --url [url] --node [node-id]
+	9) Update entries for a set of stores using the output from a binary dump fetch entries
+		./bin/voldemort-admin-tool.sh --update-entries [folder path from output of --fetch-entries --outdir] --url [url] --node [node-id] --stores [comma-separated list of store names]
 
-The options are:
+READ-ONLY OPERATIONS
+	1) Retrieve metadata information of read-only data for a particular node and all stores
+		./bin/voldemort-admin-tool.sh --ro-metadata [current | max | storage-format] --url [url] --node [node-id]
+	2) Retrieve metadata information of read-only data for all nodes and a set of store
+		./bin/voldemort-admin-tool.sh --ro-metadata [current | max | storage-format] --url [url] --stores [comma-separated list of store names]
 
-bc. --add-stores <stores.xml>               Add stores in this stores.xml
---ascii                                 Fetch keys as ASCII
---delete-partitions <Integer:           Delete partitions
-  partition-ids>
---delete-store <store-name>             Delete store
---fetch-entries <Integer: partition-    Fetch full entries
-  ids>
---fetch-keys <Integer: partition-ids>   Fetch keys
---get-metadata <metadata-key>           retreive metadata information [stores.
-                                          xml | cluster.xml]
---help                                  print help information
---node <Integer: node-id>               node id
---outdir <output-directory>             Output directory
---parallelism <Integer: parallelism>    Parallelism
---restore                               Restore from replication
---stores <store-names>                  Store names
---update-entries <input-directory>      [EXPERIMENTAL] Insert or update entries
---url <bootstrap-url>                   [REQUIRED] bootstrap URL
+OTHERS
+	1) Restore a particular node completely from its replicas
+		./bin/voldemort-admin-tool.sh --restore --url [url] --node [node-id]
+	2) Restore a particular node completely from its replicas ( with increased parallelism - 10 ) 
+		./bin/voldemort-admin-tool.sh --restore 10 --url [url] --node [node-id]
+	3) Generates the key distribution on a per node basis [ both store wise and overall ]
+		./bin/voldemort-admin-tool.sh --key-distribution --url [url]
 
-
-h2. Functionality
-
-h3. Deleting stores
-
-To delete a store, use the @--delete-store@ option e.g., 
-
-@./bin/voldemort-admin-tool.sh --url tcp://foo:6666 --delete-store bar@ 
-
-*Note, for read/write stores this doesn't delete the data in the stores.*
-
-h3. Adding stores
-
-To add stores, use @--add-stores@ option e.g.,
-
-@./bin/voldemort-admin-tool.sh --url tcp://foo:6666 --add-stores new-stores.xml@
-
-This will add all stores specified in new-stores.xml (note: this means new-stores.xml can only contain descriptions for new stores)
