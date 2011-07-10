@@ -6,21 +6,23 @@ h2. COMMANDS SUPPORTED
 
 h3. CHANGE METADATA
 
-	1) Get metadata from all nodes
-		./bin/voldemort-admin-tool.sh --get-metadata [metadata-key] --url [url]
-	2) Get metadata from a particular node
-		./bin/voldemort-admin-tool.sh --get-metadata [metadata-key] --url [url] --node [node-id]
-	3) Get metadata from a particular node and store to a directory
-		./bin/voldemort-admin-tool.sh --get-metadata [metadata-key] --url [url] --node [node-id] --outdir [directory]
-	4) Set metadata on all nodes
-		./bin/voldemort-admin-tool.sh --set-metadata [metadata-key] --set-metadata-value [metadata-value] --url [url]
-	5) Set metadata for a particular node
-		./bin/voldemort-admin-tool.sh --set-metadata [metadata-key] --set-metadata-value [metadata-value] --url [url] --node [node-id]
-	6) Check if metadata is same on all nodes
-		./bin/voldemort-admin-tool.sh --check-metadata [metadata-key] --url [url]
-	7) Clear rebalancing metadata ( server.state & rebalancing.steal.info.key ) on all node 
+	1) Get all metadata from all nodes
+		./bin/voldemort-admin-tool.sh --get-metadata --url [url]
+	2) Get metadata from all nodes
+		./bin/voldemort-admin-tool.sh --get-metadata [cluster.xml, stores.xml, server.state, node.id, rebalancing.steal.info.key] --url [url]
+	3) Get metadata from a particular node
+		./bin/voldemort-admin-tool.sh --get-metadata [cluster.xml, stores.xml, server.state, node.id, rebalancing.steal.info.key] --url [url] --node [node-id]
+	4) Get metadata from a particular node and store to a directory
+		./bin/voldemort-admin-tool.sh --get-metadata [cluster.xml, stores.xml, server.state, node.id, rebalancing.steal.info.key] --url [url] --node [node-id] --outdir [directory]
+	5) Set metadata on all nodes
+		./bin/voldemort-admin-tool.sh --set-metadata [cluster.xml, server.state, stores.xml, rebalancing.steal.info.key] --set-metadata-value [metadata-value] --url [url]
+	6) Set metadata for a particular node
+		./bin/voldemort-admin-tool.sh --set-metadata [cluster.xml, server.state, stores.xml, rebalancing.steal.info.key] --set-metadata-value [metadata-value] --url [url] --node [node-id]
+	7) Check if metadata is same on all nodes
+		./bin/voldemort-admin-tool.sh --check-metadata [cluster.xml, server.state, stores.xml] --url [url]
+	8) Clear rebalancing metadata [server.state, rebalancing.steal.info.key] on all node 
 		./bin/voldemort-admin-tool.sh --clear-rebalancing-metadata --url [url]
-	8) Clear rebalancing metadata ( server.state & rebalancing.steal.info.key ) on a particular node 
+	9) Clear rebalancing metadata [server.state, rebalancing.steal.info.key] on a particular node 
 		./bin/voldemort-admin-tool.sh --clear-rebalancing-metadata --url [url] --node [node-id]
 
 h3. ADD / DELETE STORES
@@ -70,6 +72,15 @@ h3. READ-ONLY OPERATIONS
 	2) Retrieve metadata information of read-only data for all nodes and a set of store
 		./bin/voldemort-admin-tool.sh --ro-metadata [current | max | storage-format] --url [url] --stores [comma-separated list of store names]
 
+h3. ASYNC JOBS
+
+	1) Get a list of async jobs on all nodes
+		./bin/voldemort-admin-tool.sh --async get --url [url]
+	2) Get a list of async jobs on a particular node
+		./bin/voldemort-admin-tool.sh --async get --url [url] --node [node-id]
+	3) Stop a list of async jobs on a particular node
+		./bin/voldemort-admin-tool.sh --async stop --async-id [comma-separated list of async job id] --url [url] --node [node-id]
+
 h3. OTHERS
 
 	1) Restore a particular node completely from its replicas
@@ -78,4 +89,3 @@ h3. OTHERS
 		./bin/voldemort-admin-tool.sh --restore 10 --url [url] --node [node-id]
 	3) Generates the key distribution on a per node basis [ both store wise and overall ]
 		./bin/voldemort-admin-tool.sh --key-distribution --url [url]
-
