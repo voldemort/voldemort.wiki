@@ -8,84 +8,112 @@ h3. CHANGE METADATA
 
 	1) _Get all metadata from all nodes_
 		./bin/voldemort-admin-tool.sh --get-metadata --url [url]
-	2) Get metadata from all nodes
+
+	2) _Get metadata from all nodes_
 		./bin/voldemort-admin-tool.sh --get-metadata [cluster.xml, stores.xml, server.state, node.id, rebalancing.steal.info.key] --url [url]
-	3) Get metadata from a particular node
+
+	3) _Get metadata from a particular node_
 		./bin/voldemort-admin-tool.sh --get-metadata [cluster.xml, stores.xml, server.state, node.id, rebalancing.steal.info.key] --url [url] --node [node-id]
-	4) Get metadata from a particular node and store to a directory
+
+	4) _Get metadata from a particular node and store to a directory_
 		./bin/voldemort-admin-tool.sh --get-metadata [cluster.xml, stores.xml, server.state, node.id, rebalancing.steal.info.key] --url [url] --node [node-id] --outdir [directory]
-	5) Set metadata on all nodes
+
+	5) _Set metadata on all nodes_
 		./bin/voldemort-admin-tool.sh --set-metadata [cluster.xml, server.state, stores.xml, rebalancing.steal.info.key] --set-metadata-value [metadata-value] --url [url]
-	6) Set metadata for a particular node
+
+	6) _Set metadata for a particular node_
 		./bin/voldemort-admin-tool.sh --set-metadata [cluster.xml, server.state, stores.xml, rebalancing.steal.info.key] --set-metadata-value [metadata-value] --url [url] --node [node-id]
-	7) Check if metadata is same on all nodes
+
+	7) _Check if metadata is same on all nodes_
 		./bin/voldemort-admin-tool.sh --check-metadata [cluster.xml, server.state, stores.xml] --url [url]
-	8) Clear rebalancing metadata [server.state, rebalancing.steal.info.key] on all node 
+
+	8) _Clear rebalancing metadata [server.state, rebalancing.steal.info.key] on all node_
 		./bin/voldemort-admin-tool.sh --clear-rebalancing-metadata --url [url]
-	9) Clear rebalancing metadata [server.state, rebalancing.steal.info.key] on a particular node 
+
+	9) _Clear rebalancing metadata [server.state, rebalancing.steal.info.key] on a particular node_
 		./bin/voldemort-admin-tool.sh --clear-rebalancing-metadata --url [url] --node [node-id]
 
 h3. ADD / DELETE STORES
 
-	1) Add store(s) on all nodes
+	1) _Add store(s) on all nodes_
 		./bin/voldemort-admin-tool.sh --add-stores [xml file with store(s) to add] --url [url]
-	2) Add store(s) on a single node
+
+	2) _Add store(s) on a single node_
 		./bin/voldemort-admin-tool.sh --add-stores [xml file with store(s) to add] --url [url] --node [node-id]
-	3) Delete store on all nodes
+
+	3) _Delete store on all nodes_
 		./bin/voldemort-admin-tool.sh --delete-store [store-name] --url [url]
-	4) Delete store on a single node
+
+	4) _Delete store on a single node_
 		./bin/voldemort-admin-tool.sh --delete-store [store-name] --url [url] --node [node-id]
-	5) Delete the contents of the store on all nodes
+
+	5) _Delete the contents of the store on all nodes_
 		./bin/voldemort-admin-tool.sh --truncate [store-name] --url [url]
-	6) Delete the contents of the store on a single node
+
+	6) _Delete the contents of the store on a single node_
 		./bin/voldemort-admin-tool.sh --truncate [store-name] --url [url] --node [node-id]
-	7) Delete the contents of some partitions on a single node
+
+	7) _Delete the contents of some partitions on a single node_
 		./bin/voldemort-admin-tool.sh --delete-partitions [comma-separated list of partitions] --url [url] --node [node-id]
-	8) Delete the contents of some partitions ( of some stores ) on a single node
+
+	8) _Delete the contents of some partitions ( of some stores ) on a single node_
 		./bin/voldemort-admin-tool.sh --delete-partitions [comma-separated list of partitions] --url [url] --node [node-id] --stores [comma-separated list of store names]
 
 h3. STREAM DATA
 
-	1) Fetch keys from a set of partitions [ all stores ] on a node ( binary dump )
+	1) _Fetch keys from a set of partitions [ all stores ] on a node ( binary dump )_
 		./bin/voldemort-admin-tool.sh --fetch-keys [comma-separated list of partitions with no space] --url [url] --node [node-id]
-	2) Fetch keys from a set of partitions [ all stores ] on a node ( ascii enabled )
+
+	2) _Fetch keys from a set of partitions [ all stores ] on a node ( ascii enabled )_
 		./bin/voldemort-admin-tool.sh --fetch-keys [comma-separated list of partitions with no space] --url [url] --node [node-id] --ascii
-	3) Fetch entries from a set of partitions [ all stores ] on a node ( binary dump )
+
+	3) _Fetch entries from a set of partitions [ all stores ] on a node ( binary dump )_
 		./bin/voldemort-admin-tool.sh --fetch-entries [comma-separated list of partitions with no space] --url [url] --node [node-id]
-	4) Fetch entries from a set of partitions [ all stores ] on a node ( ascii enabled )
+
+	4) _Fetch entries from a set of partitions [ all stores ] on a node ( ascii enabled )_
 		./bin/voldemort-admin-tool.sh --fetch-entries [comma-separated list of partitions with no space] --url [url] --node [node-id] --ascii
-	5) Fetch entries from a set of partitions [ all stores ] on a node ( ascii enabled ) and output to a folder
+
+	5) _Fetch entries from a set of partitions [ all stores ] on a node ( ascii enabled ) and output to a folder_
 		./bin/voldemort-admin-tool.sh --fetch-entries [comma-separated list of partitions with no space] --url [url] --node [node-id] --ascii --outdir [directory]
-	6) Fetch entries from a set of partitions and some stores on a node ( ascii enabled )
+
+	6) _Fetch entries from a set of partitions and some stores on a node ( ascii enabled )_
 		./bin/voldemort-admin-tool.sh --fetch-entries [comma-separated list of partitions with no space] --url [url] --node [node-id] --ascii --stores [comma-separated list of store names] 
-	7) Fetch all keys on a particular node
+
+	7) _Fetch all keys on a particular node_
 		./bin/voldemort-admin-tool.sh --fetch-keys --url [url] --node [node-id]
-	8) Fetch all entries on a particular node
+
+	8) _Fetch all entries on a particular node_
 		./bin/voldemort-admin-tool.sh --fetch-entries --url [url] --node [node-id]
-	9) Update entries for a set of stores using the output from a binary dump fetch entries
+
+	9) _Update entries for a set of stores using the output from a binary dump fetch entries_
 		./bin/voldemort-admin-tool.sh --update-entries [folder path from output of --fetch-entries --outdir] --url [url] --node [node-id] --stores [comma-separated list of store names]
 
 h3. READ-ONLY OPERATIONS
 
-	1) Retrieve metadata information of read-only data for a particular node and all stores
+	1) _Retrieve metadata information of read-only data for a particular node and all stores_
 		./bin/voldemort-admin-tool.sh --ro-metadata [current | max | storage-format] --url [url] --node [node-id]
-	2) Retrieve metadata information of read-only data for all nodes and a set of store
+
+	2) _Retrieve metadata information of read-only data for all nodes and a set of store_
 		./bin/voldemort-admin-tool.sh --ro-metadata [current | max | storage-format] --url [url] --stores [comma-separated list of store names]
 
 h3. ASYNC JOBS
 
-	1) Get a list of async jobs on all nodes
+	1) _Get a list of async jobs on all nodes_
 		./bin/voldemort-admin-tool.sh --async get --url [url]
-	2) Get a list of async jobs on a particular node
+
+	2) _Get a list of async jobs on a particular node_
 		./bin/voldemort-admin-tool.sh --async get --url [url] --node [node-id]
-	3) Stop a list of async jobs on a particular node
+
+	3) _Stop a list of async jobs on a particular node_
 		./bin/voldemort-admin-tool.sh --async stop --async-id [comma-separated list of async job id] --url [url] --node [node-id]
 
 h3. OTHERS
 
-	1) Restore a particular node completely from its replicas
+	1) _Restore a particular node completely from its replicas_
 		./bin/voldemort-admin-tool.sh --restore --url [url] --node [node-id]
-	2) Restore a particular node completely from its replicas ( with increased parallelism - 10 ) 
+
+	2) _Restore a particular node completely from its replicas ( with increased parallelism - 10 )_ 
 		./bin/voldemort-admin-tool.sh --restore 10 --url [url] --node [node-id]
-	3) Generates the key distribution on a per node basis [ both store wise and overall ]
+
+	3) _Generates the key distribution on a per node basis [ both store wise and overall ]_
 		./bin/voldemort-admin-tool.sh --key-distribution --url [url]
