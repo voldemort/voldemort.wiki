@@ -22,3 +22,6 @@ Voldemort comes with a very simple text shell. A better way to build such a thin
 
 Since Voldemort supports a pluggable storage engine interface, we definitely want to try out other solutions. For example, we have a "Krati":http://sna-projects.com/krati based storage engine in contrib. Another storage engine which is picking up a momentum is Google's "LevelDB":http://code.google.com/p/leveldb/ . The first phase of this project would require building JNA / JNI bindings for the storage engine followed by the integration with Voldemort. 
 
+<h3> REST based API </h3>
+
+Besides the existing Ruby / Python clients having a REST based API would increase adoption amongst the web community. A good v1 could derive ideas from existing well know systems like "Riak":http://wiki.basho.com/HTTP-API.html
