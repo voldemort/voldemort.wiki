@@ -7,7 +7,7 @@ h2. COMMANDS SUPPORTED
 h3. CHANGE METADATA
 
 	1) _Get all metadata from all nodes_
-		./bin/voldemort-admin-tool.sh --get-metadata --url [url]
+		<pre><code>./bin/voldemort-admin-tool.sh --get-metadata --url [url]</code></pre>
 
 	2) _Get metadata from all nodes_
 		./bin/voldemort-admin-tool.sh --get-metadata [cluster.xml, stores.xml, server.state, node.id, rebalancing.steal.info.key] --url [url]
