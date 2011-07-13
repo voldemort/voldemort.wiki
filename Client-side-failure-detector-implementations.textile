@@ -120,7 +120,7 @@ In addition to the common configuration, the ThresholdFailureDetector supports t
 
 * failuredetector_threshold: The integer percentage representation of the threshold that must be met or exceeded. 
 * failuredetector_threshold_interval: Millisecond interval for which the threshold is valid; it is "reset" after this period is exceeded
-* failuredetector_threshold_countminimum: Minimum number of requests (successful or otherwise) that must occur before the success ratio is checked against the threshold
+* failuredetector_threshold_countminimum: Minimum number of failures that must occur before the success ratio is checked against the threshold
 * failuredetector_asyncscan_interval: The number of milliseconds to wait between scans of previously unavailable nodes to check for recovery
 * failuredetector_catastrophic_error_types: List of fully-qualified class names of exception types to be considered as catastrophic
 * failuredetector_request_length_threshold: Maximum length of time a request (get, put, delete, etc.) can take before being considered as an "error"; these will not necessarily mark the node as unavailable immediately, however. They will simply contribute as an error in the "success ratio"
