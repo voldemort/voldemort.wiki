@@ -25,3 +25,11 @@ Since Voldemort supports a pluggable storage engine interface, we definitely wan
 <h3> REST based API </h3>
 
 Besides the existing Ruby / Python clients having a REST based API would increase adoption amongst the web community. A good v1 could derive ideas from existing well know systems like "Riak":http://wiki.basho.com/HTTP-API.html
+
+<h3> Memcache protocol support </h3>
+
+An easy project would be to provide the same API as Memcache. 
+
+<h3> Duplex request support </h3>
+
+Preliminary work has been done to support duplexing the our socket requests. This would minimize the impact of network latency across data-centers. Some initial thoughts can be found "here":http://github.com/kirktrue/voldemort/wiki/Duplex-Request-Response-Communication
