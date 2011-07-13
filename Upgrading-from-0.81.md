@@ -1,0 +1,2 @@
+Voldemort has changed a lot since its last release around a year back. I've tried to document every new feature that we've added over the past one year along with the necessary upgrading that would be required to get this running. Some of them are massive changes and some are small. So it would be advisable to first test out all this in some sort of staging environment before pushing to your production Voldemort instances. 
+
