@@ -10,23 +10,24 @@ These are the requirements for Voldemort rebalancing project.
 # No functional impact on client
 # Maintain data consistency guarantees while rebalancing.
 # Minimal and tunable performance impact on the cluster.
-# push button user interface
+# Push button user interface ( TODO )
 
 h1. Rebalancing Process 
 
 These are the main assumptions/design choices
 # Only one rebalancing process at one time on the cluster should be running.
 # Partitions to key mapping is not changed during rebalancing instead partitions ownerships (node to partition mapping) is changed and entire partitions are migrated across nodes. 
-# User need to create and specify the targetCluster.xml (the final cluster configuration he desires)
+# User needs to create the new target cluster metadata ( We provide a tool to help them )
 
 h2. Rebalancing Terminology
 
-The Rebalancing process has three participants during rebalancing. 
-# *Rebalance Controller* : Initiates rebalancing on the cluster by providing a target cluster.xml, can be started on any node which can make socket calls to all nodes in the cluster. 
-# *Stealer Nodes*:  The node which get new partitions. 
-** When adding new nodes the new nodes will be the stealer nodes
-** When doing data load balancing, some nodes from the cluster itself will act as stealer nodes.
-# *Donor Nodes*: The nodes from where the data is copied.
+The Rebalancing process has three participants during rebalancing
+# *Rebalance Controller* : Initiates rebalancing on the cluster by providing a target cluster.xml, can be started on any node ( preferably none of the Voldemort nodes ) which can make socket calls to all nodes in the cluster
+# *Stealer Nodes* :  The node which get new partitions. 
+** The new nodes being added
+** When doing data load balancing, some nodes from the cluster itself will act as stealer nodes
+** Some other secondary nodes which may need to steal data due to secondary movements
+# *Donor Nodes* : The nodes from where the data is copied
 
 h2. How to start rebalancing
 
