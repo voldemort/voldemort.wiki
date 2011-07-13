@@ -1,6 +1,7 @@
 Welcome to the Voldemort wiki page. More details about the project can be found below
 
 * "Project Home":http://project-voldemort.com
+
 * Features
 ** "Hinted handoff":https://github.com/voldemort/voldemort/wiki/Hinted-Handoff
 ** "Topology aware routing":https://github.com/voldemort/voldemort/wiki/Topology-awareness-capability
