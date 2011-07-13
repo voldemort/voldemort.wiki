@@ -33,3 +33,7 @@ An easy project would be to provide the same API as Memcache.
 <h3> Duplex request support </h3>
 
 Preliminary work has been done to support duplexing the our socket requests. This would minimize the impact of network latency across data-centers. Some initial thoughts can be found "here":http://github.com/kirktrue/voldemort/wiki/Duplex-Request-Response-Communication
+
+<h3> Maven support </h3>
+
+We want to add the ability to push jars in a central Maven repository.
