@@ -15,6 +15,11 @@ Welcome to the Voldemort wiki page. More details about the project can be found 
 ** "Standard Configuration":http://www.project-voldemort.com/configuration.php
 ** "Future configuration system":https://github.com/voldemort/voldemort/wiki/New-configuration-system
 
+* Release 0.90
+** Upgrading Clients
+** Upgrading Servers
+** Upgrading read-only stores
+
 * "Roadmap":https://github.com/voldemort/voldemort/wiki/Roadmap-feature-requests
 * "Powered By":https://github.com/voldemort/voldemort/wiki/Powered-By
 * "Fun projects":https://github.com/voldemort/voldemort/wiki/Fun-Projects
