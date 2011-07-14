@@ -14,6 +14,7 @@ Welcome to the Voldemort wiki page. More details about the project can be found 
 ** "Failure detector":https://github.com/voldemort/voldemort/wiki/Client-side-failure-detector-implementations
 ** "Voldemort admin tool":https://github.com/voldemort/voldemort/wiki/Voldemort-Admin-tool
 ** "Krati storage engine":https://github.com/voldemort/voldemort/wiki/Krati-storage-engine
+** "Monitoring":https://github.com/voldemort/voldemort/wiki/JMX-Monitoring
 
 * Configurations
 ** "Standard Configuration":http://www.project-voldemort.com/configuration.php
