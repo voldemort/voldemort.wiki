@@ -37,3 +37,9 @@ Preliminary work has been done to support duplexing the our socket requests. Thi
 <h3> Maven support </h3>
 
 We want to add the ability to push jars in a central Maven repository.
+
+<h3> Better configuration system </h3>
+
+The XML files can get really out of control once the cluster size increases. Migrating from XML to YAML would alleviate this problem a bit.
+
+In the long term we would like to come up with a better configuration system ( Explore Zookeeper? )
