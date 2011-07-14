@@ -22,16 +22,75 @@ These are the main assumptions/design choices
 h2. Rebalancing Terminology
 
 The Rebalancing process has three participants during rebalancing
-# *Rebalance Controller* : Initiates rebalancing on the cluster by providing a target cluster.xml, can be started on any node ( preferably none of the Voldemort nodes ) which can make socket calls to all nodes in the cluster
+# *Rebalance Controller* : Initiates rebalancing on the cluster by providing a target cluster metadata, can be started on any node ( preferably none of the Voldemort nodes ) which can make socket calls to all nodes in the cluster
 # *Stealer Nodes* :  The node which get new partitions. 
 ** The new nodes being added
 ** When doing data load balancing, some nodes from the cluster itself will act as stealer nodes
 ** Some other secondary nodes which may need to steal data due to secondary movements
 # *Donor Nodes* : The nodes from where the data is copied
 
+
+h2. How do we achieve this?
+
+Following are the steps that we go through to rebalance successfully. The controller initiates the rebalancing and then waits for the completion.
+
+* Input
+    - Either (a) current cluster xml, current stores xml, target cluster xml (b) url, target cluster xml 
+    - batch size - Number of primary partitions to move together. There is a trade-off, more primary partitions movements = more redirections. 
+    - max parallel rebalancing - Number of units ( stealer + donor node tuples ) to move together
+* Get the latest state from the cluster
+* Verify that 
+    - we are not in rebalancing state already ( "./bin/voldemort-admin-tool.sh --get-metadata server.state --url [url]" all returns NORMAL_SERVER and "./bin/voldemort-admin-tool.sh --get-metadata rebalancing.steal.info.key --url [url]" all returns "[]" i.e. no rebalancing state )
+    - RO stores ( if they exist ) are all using the latest storage format ( "./bin/voldemort-admin-tool.sh --ro-metadata storage-format --url [url]" returns all stores with "ro2" format )
+* Get a list of every primary partition to be moved
+* For every "batch" of primary partitions to move
+    - Create a transition cluster metadata which contains movement of "batch size" number of primary partitions
+    - Create a rebalancing plan based on this transition cluster.xml and the current state of the cluster. The plan generated is a map of stealer node to list of donor node + partitions to be moved.
+    - State change step
+        - has_read-only_stores AND has_read-write_stores => Change the rebalancing state [ with RO stores information ] change on all stealer nodes
+        - has_read-only_stores => Change the rebalancing state change on all stealer nodes
+    - Start multiple units of migration [ unit => stealer + donor node movement ] of all RO Stores data [ No changes to the routing layer and clients ]. At the end of each migration delete the rebalancing state => Done with parallelism ( max parallel rebalancing )
+    - State change step [ Changes in rebalancing state will kick in redirecting stores which will start redirecting requests to the old nodes ]
+        - hasROStore AND hasRWStore => Change the cluster metadata + Swap on all nodes AND Change rebalancing state [ with RW stores information ] on all stealer nodes
+        - hasROStore AND !hasRWStore => Change the cluster metadata + Swap on all nodes
+        - !hasROStore AND hasRWStore => Change the cluster metadata on all nodes AND Change rebalancing state [ with RW stores information ] on all stealer nodes
+    - Start multiple units of migration of all RW Stores data [ With redirecting happening ]. At the end of migration delete the rebalancing state => Done with parallelism ( max parallel rebalancing )
+
+Failure Scenarios
+
+Extra precaution has been taken and every step ( 3 [ c,d,e,f ] ) has a rollback strategy
+
+Rollback strategy for
+3 ( c , e ) => If any failure takes place during the 'State change step', the following rollback strategy is run on every node that was completed successfully 
+Swap RO 	Change cluster metadata
+	Change rebalance state 	Order
+F 	T 	T
+	remove the rebalance state change -> change back cluster
+F 	F 	T 	remove from rebalance state change
+T 	T 	F 	change back cluster metadata -> swap
+T 	T 	T 	remove from rebalance state change -> change back cluster -> swap
+
+3 ( d, f ) => Similarly during migration of partitions
+Has RO stores 	Has RW stores  	Finished RO stores 	Rollback Action [ in the correct order ] 
+T 	T 	T 	rollback cluster change + swap
+T 	T 	F 	nothing to do since "rebalance state change" should have removed everything
+T 	F 	T 	won't be triggered since hasRW is false
+T 	F 	F 	nothing to do since "rebalance state change" should have removed everything
+F 	T 	T 	rollback cluster change
+F 	T 	F 	won't be triggered
+F 	F 	T 	won't be triggered
+F 	F 	F 	won't be triggered
+Stealer node life cycle
+
+The stealer node on receiving a "unit of migration" [ unit => single stealer + single donor node migration ] during step 3 ( d, f ), does the following
+a. Check if the rebalancing state change was already done [ i.e. 3 ( c, e ) was successfully completed ]
+b. Acquire a lock for the donor node [ Fail if donor node was already rebalancing ]
+c. Start migration of the store partitions from the donor node => PARALLEL [ setMaxParallelStoresRebalancing ]. At the end of every store migration remove it from the list rebalance state change [ so as to stop redirecting stores ]
 h2. How to start rebalancing
 
-# Step 0: Make sure cluster is not doing Rebalancing, *User is responsible for making sure only one rebalancing controller is trying to rebalance at a given time*
+# Step 0: Make sure cluster is not doing rebalancing. The metadata
+    ./bin/voldemort-admin-tool.sh --get-metadata rebalancing.steal.info.key --url [ url ]
+    
 # Step 1 : Create a target cluster.xml.
 ** If adding new nodes, add the new nodes to cluster.xml with intended partition ownerships.
 ** If doing data load balancing just change the intended partition ownerships.
