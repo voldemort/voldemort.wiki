@@ -40,7 +40,7 @@ Following are the steps that we go through to rebalance successfully. The contro
 ** max parallel rebalancing - Number of units ( stealer + donor node tuples ) to move together
 # Get the latest state from the cluster
 # Verify that 
-** we are not in rebalancing state already ( "./bin/voldemort-admin-tool.sh --get-metadata server.state --url [url]" all returns NORMAL_SERVER and "./bin/voldemort-admin-tool.sh --get-metadata rebalancing.steal.info.key --url [url]" all returns "[]" i.e. no rebalancing state )
+** We are not in rebalancing state already ( "./bin/voldemort-admin-tool.sh --get-metadata server.state --url [url]" all returns NORMAL_SERVER and "./bin/voldemort-admin-tool.sh --get-metadata rebalancing.steal.info.key --url [url]" all returns "[]" i.e. no rebalancing state )
 ** RO stores ( if they exist ) are all using the latest storage format ( "./bin/voldemort-admin-tool.sh --ro-metadata storage-format --url [url]" returns all stores with "ro2" format )
 # Get a list of every primary partition to be moved
 # For every "batch" of primary partitions to move
@@ -49,28 +49,28 @@ Following are the steps that we go through to rebalance successfully. The contro
 ** State change step
 ### has_read-only_stores AND has_read-write_stores => Change the rebalancing state [ with RO stores information ] change on all stealer nodes
 ### has_read-only_stores => Change the rebalancing state change on all stealer nodes
-### Start multiple units of migration [ unit => stealer + donor node movement ] of all RO Stores data [ No changes to the routing layer and clients ]. At the end of each migration delete the rebalancing state => Done with parallelism ( max parallel rebalancing )
+** Start multiple units of migration [ unit => stealer + donor node movement ] of all RO Stores data [ No changes to the routing layer and clients ]. At the end of each migration delete the rebalancing state => Done with parallelism ( max parallel rebalancing )
 ** State change step [ Changes in rebalancing state will kick in redirecting stores which will start redirecting requests to the old nodes ]
 ### hasROStore AND hasRWStore => Change the cluster metadata + Swap on all nodes AND Change rebalancing state [ with RW stores information ] on all stealer nodes
 ### hasROStore AND !hasRWStore => Change the cluster metadata + Swap on all nodes
 ### !hasROStore AND hasRWStore => Change the cluster metadata on all nodes AND Change rebalancing state [ with RW stores information ] on all stealer nodes
 ** Start multiple units of migration of all RW Stores data [ With redirecting happening ]. At the end of migration delete the rebalancing state => Done with parallelism ( max parallel rebalancing )
 
-Failure Scenarios
+h3. Failure Scenarios
 
-Extra precaution has been taken and every step ( 3 [ c,d,e,f ] ) has a rollback strategy
+Extra precaution has been taken and every step ( 5 [ c,d,e,f ] ) has a rollback strategy
 
 Rollback strategy for
-3 ( c , e ) => If any failure takes place during the 'State change step', the following rollback strategy is run on every node that was completed successfully 
-Swap RO 	Change cluster metadata
-	Change rebalance state 	Order
-F 	T 	T
-	remove the rebalance state change -> change back cluster
-F 	F 	T 	remove from rebalance state change
-T 	T 	F 	change back cluster metadata -> swap
-T 	T 	T 	remove from rebalance state change -> change back cluster -> swap
+5 ( c , e ) => If any failure takes place during the 'State change step', the following rollback strategy is run on every node that was completed successfully 
+
+| Swap RO 	| Change cluster metadata | Change rebalance state | Order |
+| F 	| T 	|  T	| remove the rebalance state change -> change back cluster |
+| F 	| F 	| T 	| remove from rebalance state change |
+| T 	| T 	| F 	| change back cluster metadata -> swap |
+| T 	| T 	| T 	| remove from rebalance state change -> change back cluster -> swap |
 
 3 ( d, f ) => Similarly during migration of partitions
+
 Has RO stores 	Has RW stores  	Finished RO stores 	Rollback Action [ in the correct order ] 
 T 	T 	T 	rollback cluster change + swap
 T 	T 	F 	nothing to do since "rebalance state change" should have removed everything
