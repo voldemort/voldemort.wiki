@@ -39,6 +39,7 @@ Following are the steps that we go through to rebalance successfully. The contro
 ** batch size - Number of primary partitions to move together. There is a trade-off, more primary partitions movements = more redirections. 
 ** max parallel rebalancing - Number of units ( stealer + donor node tuples ) to move together
 # Get the latest state from the cluster
+Compare the targetCluster.xml provided and add all new nodes to currentCluster.xml
 # Verify that 
 ** We are not in rebalancing state already ( "./bin/voldemort-admin-tool.sh --get-metadata server.state --url [url]" all returns NORMAL_SERVER and "./bin/voldemort-admin-tool.sh --get-metadata rebalancing.steal.info.key --url [url]" all returns "[]" i.e. no rebalancing state )
 ** RO stores ( if they exist ) are all using the latest storage format ( "./bin/voldemort-admin-tool.sh --ro-metadata storage-format --url [url]" returns all stores with "ro2" format )
@@ -69,24 +70,56 @@ Rollback strategy for
 | T 	| T 	| F 	| change back cluster metadata -> swap |
 | T 	| T 	| T 	| remove from rebalance state change -> change back cluster -> swap |
 
-3 ( d, f ) => Similarly during migration of partitions
+5 ( d, f ) => Similarly during migration of partitions
 
-Has RO stores 	Has RW stores  	Finished RO stores 	Rollback Action [ in the correct order ] 
-T 	T 	T 	rollback cluster change + swap
-T 	T 	F 	nothing to do since "rebalance state change" should have removed everything
-T 	F 	T 	won't be triggered since hasRW is false
+| Has RO stores 	Has RW stores  	Finished RO stores 	Rollback Action [ in the correct order ] 
+| T 	T 	T 	rollback cluster change + swap
+| T 	T 	F 	nothing to do since "rebalance state change" should have removed everything
+| T 	F 	T 	won't be triggered since hasRW is false
 T 	F 	F 	nothing to do since "rebalance state change" should have removed everything
 F 	T 	T 	rollback cluster change
 F 	T 	F 	won't be triggered
 F 	F 	T 	won't be triggered
 F 	F 	F 	won't be triggered
-Stealer node life cycle
 
-The stealer node on receiving a "unit of migration" [ unit => single stealer + single donor node migration ] during step 3 ( d, f ), does the following
-a. Check if the rebalancing state change was already done [ i.e. 3 ( c, e ) was successfully completed ]
-b. Acquire a lock for the donor node [ Fail if donor node was already rebalancing ]
-c. Start migration of the store partitions from the donor node => PARALLEL [ setMaxParallelStoresRebalancing ]. At the end of every store migration remove it from the list rebalance state change [ so as to stop redirecting stores ]
-h2. How to start rebalancing
+
+h4. What happens on the stealer node side during 5 ( d, f )?
+
+The stealer node on receiving a "unit of migration" [ unit => single stealer + single donor node migration ] and does the following
+* Check if the rebalancing state change was already done [ i.e. 5 ( c, e ) was successfully completed ]
+* Acquire a lock for the donor node [ Fail if donor node was already rebalancing ]
+* Start migration of the store partitions from the donor node => PARALLEL [ setMaxParallelStoresRebalancing ]. At the end of every store migration remove it from the list rebalance state change [ so as to stop redirecting stores ]
+
+h4. What about the donor side?
+The donor node has no knowledge for rebalancing at all and keeps behaving normally.
+
+h4. What about my data consistency during rebalancing?
+
+Rebalancing process has to maintain data consistency guarantees during rebalancing, We are doing it through a proxy based design. 
+Once rebalancing starts *StealerNode* is the new master for all rebalancing partitions, All the clients talk directly to stealerNode for all the requests for these partitions. Stealer Node internally make proxy calls to the original donor node to return correct data back to the client.The process steps are
+
+# Client request stealerNode for key 'k1' belonging to partition 'p1' which is currently being migrated/rebalanced.
+# StealerNode looks at the key and understands that this key is part of a rebalancing partition
+# StealerNode makes a proxy call to donorNode and get the List of values as returned by the donorNode.
+** StealerNode makes getAll call to donorNode if client made a getAll() call.
+# StealerNode does local put for all (key,value) pairs *ignoring all ObsoleteVersionException*
+# StealerNode now should have all the versions from the original node and now does normal local get/put/getAll operations. 
+** *In this scheme all new puts goes only to stealerNode as intended, a proxy get() call is still made to maintain version correctness.*
+
+h4. And how do my clients know the changes?
+
+Voldemort client currently bootstrap from the bootstrap URL at the start time and use the returned cluster/stores metadata for all subsequent operation. Rebalancing mandates that the cluster/store metadata can change during rebalancing and we needed a mechanism to tell client that they should rebootstrap if they have old metadata.
+
+# Client Side Routing bootstrapping: This is the most common way of using Voldemort, where the client is smart, boostrap at the start and then uses the correct routing to query Voldemort in a single hop. 
+## Voldemort server now throws an *InvalidMetadataException* if it sees a request from a client for a partition which do not belong to them. 
+## On seeing the InvalidMetadataException the client is supposed to re-bootstrap from the bootstrap url which will have the correct cluster metadata.
+
+# ServerSide routing bootstrapping: The other way of using Voldemort is to make calls to any server with enable_routing flag in request set to true and server re-routes the query to correct node. So client gets the values in multiple (2) hops.
+## ServerSide routing was being handled by RoutedStore class initialized on the VoldemortServer
+## We have extended this class to have similar feature to catch InvalidMetadataException and bootstrap as needed.
+## Clients using Serverside Routing (python/ruby) should not need any change at all as this layer will hide that detail from them.
+
+h2. How to start rebalancing?
 
 # Step 0: Make sure cluster is not doing rebalancing. The metadata
     ./bin/voldemort-admin-tool.sh --get-metadata rebalancing.steal.info.key --url [ url ]
@@ -107,74 +140,3 @@ maxParallelRebalancing: maximum parallel transfers to start
 
 
 # Step 4 : monitor the output on RebalanceController shell, this should output the rebalancing steps, success/failed information. 
-
-h2. Rebalance lifecycle 
-
-h3. Rebalance Controller lifeCycle.
-
-Rebalance Controller job is to compute what changes need to be made in the cluster, initiates the rebalancing and then wait for their completion. 
-
-# Step 0 : Get the current cluster state from the cluster using bootstrap URL.
-# Step 1:  Compare the targetCluster.xml provided and add all new nodes to currentCluster.xml
-# Step 2: Propagate the currentCluster.xml to all nodes 
-# Step 1: Create a Rebalancing Cluster plan based on the desired target cluster.xml and the current state of the cluster.
-# Step 2: In parallel (upto maxParallelRebalancing number)
-** Poll the Queue  (RebalancingNodePlan task queue) from Rebalancing Cluster plan and get rebalancing info for one stealer node.
-### Pick one  donorNode from the RebalancingNodePlan list.
-### Get the current latest cluster.xml from the cluster.
-### Create an new updated cluster.xml with partition ownership change from donorNode to stealerNode for desired partitions.
-### send a rebalance request to the stealer node and save the returned rebalance async Id.
-### Commit this new cluster.xml changes on the cluster, if failed revert back all nodes to the current cluster.xml.
-### wait for completion of the rebalance process using the rebalance Async Id.
-### Mark success or failure accordingly.
-# The RebalancingController is done when the entire plan is attempted.
-
-h3. StealerNode Lifecycle
-
-The stealerNode is responsible for doing actual rebalancing and handling all failure scenarios.
-# Step 1: Receives a rebalanceNode request through the AdminClient.
-# Step 2: Check current local state that is not doing rebalancing for any other partition set.
-# Step 3: Fail if is already doing rebalancing with error message
-# Step 4: Starts the rebalancing process as an async operation and return the async Id back to caller.
-# Step 5: Monitor the async fetch operation internally and keep updating progress/success or failures.
-
-h3. DonorNode lifecycle
-
-The donorNode has no knowledge for rebalancing at all and keeps behaving normally.
-
-h2. Data consistency during rebalancing
-
-Rebalancing process has to maintain data consistency guarantees during rebalancing, We are doing it through a proxy based design. 
-Once rebalancing starts *StealerNode* is the new master for all rebalancing partitions, All the clients talk directly to stealerNode for all the requests for these partitions. Stealer Node internally make proxy calls to the original donor node to return correct data back to the client.The process steps are
-
-# Client request stealerNode for key 'k1' belonging to partition 'p1' which is currently being migrated/rebalanced.
-# StealerNode looks at the key and understands that this key is part of a rebalancing partition
-# StealerNode makes a proxy call to donorNode and get the List of values as returned by the donorNode.
-** StealerNode makes getAll call to donorNode if client made a getAll() call.
-# StealerNode does local put for all (key,value) pairs *ignoring all ObsoleteVersionException*
-# StealerNode now should have all the versions from the original node and now does normal local get/put/getAll operations. 
-** *In this scheme all new puts goes only to stealerNode as intended, a proxy get() call is still made to maintain version correctness.*
-
-h2. Client Bootstrapping
-
-Voldemort client currently bootstrap from the bootstrap URL at the start time and use the returned cluster/stores metadata for all subsequent operation. Rebalancing mandates that the cluster/store metadata can change during rebalancing and we needed a mechanism to tell client that they should rebootstrap if they have old metadata.
-
-# Client Side Routing bootstrapping: This is the most common way of using Voldemort, where the client is smart, boostrap at the start and then uses the correct routing to query Voldemort in a single hop. 
-## Voldemort server now throws an *InvalidMetadataException* if it sees a request from a client for a partition which do not belong to them. 
-## On seeing the InvalidMetadataException the client is supposed to re-bootstrap from the bootstrap url which will have the correct cluster metadata.
-
-# ServerSide routing bootstrapping: The other way of using Voldemort is to make calls to any server with enable_routing flag in request set to true and server re-routes the query to correct node. So client gets the values in multiple (2) hops.
-## ServerSide routing was being handled by RoutedStore class initialized on the VoldemortServer
-## We have extended this class to have similar feature to catch InvalidMetadataException and bootstrap as needed.
-## Clients using Serverside Routing (python/ruby) should not need any change at all as this layer will hide that detail from them.
-
-h2. Rebalancing Failures Handling
-
-If the rebalance Client log shows no exception/warning. Everything went smoothly and you have a new rebalanced cluster. The trouble spot is when bad things happened and how to correct them if needed. These are the failure scenarios we have considered in the design.
-
-# RebalancingController dies: Rebalancing controller can timeout or die while rebalancing is happening. Since the actual process is still running as Async operation it will not affect it. 
-** Restarting RebalanceController with same targetCluster.xml  will make sure we will restart the remaining left rebalancing transfers. 
-** The currentCluster configuration is read from the cluster each time before starting new rebalancing so attempt to give already rebalanced cluster.xml would be a no-op.
-# StealerNode/DonorNode dies : Stealer Node persist rebalancing state before starting actual data transfers, If DonorNode fails or it fails itself during rebalancing, It will wait for some time and attempt again until succeed or maximum number of attempts tried (tunable settings are in VoldemortConfig)
-# Proxy calls to DonorNode timeouts: If DonorNode dies mid-flight during rebalancing and the client make calls to stealer node about keys in currently rebalancing partitions, StealerNode will receive a timeoutException/UnreachablestoreException from donorNode and propagate to the client as ProxyUnreachableException.
-** StealerNode will continue attempting rebalancing from donorNode untill maximum number of attempts tries fails. 
