@@ -6,8 +6,8 @@ We've tried to maintain backwards compatibility by supporting reading data in th
 The only change that will affect users upgrading from 0.81 to 0.90 is the directory structure of the stores. In the previous version we used to store the data in the format shown below. Every fetch and swap operation would go through the following steps
 * Fetch to a temporary folder
 * Start swap
-    * Rename all version directories with incremented numbers
-    * Move the temporary folder to version-0.
+     * Rename all version directories with incremented numbers
+     * Move the temporary folder to version-0.
 
     my_store/
        version-0/
