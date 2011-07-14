@@ -4,8 +4,10 @@ Voldemort has changed a lot since its last release around a year back. I've trie
 We've tried to maintain backwards compatibility by supporting reading data in the old format ( http://project-voldemort.com/blog/2009/06/building-a-1-tb-data-cycle-at-linkedin-with-hadoop-and-project-voldemort/ ). But over the past one year we've iterated a lot on the storage format to aid rebalancing. In the process we went through two iterations and have finally come up with a storage format which makes rebalancing easy. More about this in the "New features" section.
 
 The only change that will affect users upgrading from 0.81 to 0.90 is the directory structure of the stores. In the previous version we used to store the data in the format shown below. Every fetch and swap operation would go through the following steps
-1. Fetch to a temporary folder
-2. Start swap (i) Rename all version directories with incremented numbers (ii) Move the temporary folder to version-0.
+* Fetch to a temporary folder
+* Start swap
+    * Rename all version directories with incremented numbers
+    * Move the temporary folder to version-0.
 
     my_store/
        version-0/
