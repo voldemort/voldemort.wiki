@@ -15,6 +15,8 @@ d) Better Logging - Currently we propagate the message at the lowest level all t
 
 e) Disk sweeps on donor - Currently the stealer node goes into REBALANCING_MASTER state and doesn't allow any disk sweeps ( like slop pusher job, etc ) from not taking place. But what about the poor donor node? ( which is where most of the actual work is being done ) 
 
+f) Admin tasks during rebalancing - We don't want a user to add / delete stores while rebalancing is going on. Currently the admin task will fail only on the stealer nodes. For the same we need to have some sort of "transition state" on all nodes where-in these admin tasks will be prevented.
+
 <h3> Read-only stores </h3>
 
 a) Better naming format - Why name the files <partition><replica_type><chunk> when we can name it <primary_partition>_<chunk> ( which is also unique )? This way if we ever add the re-balancing optimization to not copy replica files over this would be a literal "no-op".
