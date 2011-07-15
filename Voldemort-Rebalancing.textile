@@ -57,7 +57,7 @@ Compare the targetCluster.xml provided and add all new nodes to currentCluster.x
 ### !hasROStore AND hasRWStore => Change the cluster metadata on all nodes AND Change rebalancing state [ with RW stores information ] on all stealer nodes
 ** Start multiple units of migration of all RW Stores data [ With redirecting happening ]. At the end of migration delete the rebalancing state => Done with parallelism ( max parallel rebalancing )
 
-h3. Failure Scenarios
+h4. What about the failure scenarios?
 
 Extra precaution has been taken and every step ( 5 [ c,d,e,f ] ) has a rollback strategy
 
@@ -72,16 +72,15 @@ Rollback strategy for
 
 5 ( d, f ) => Similarly during migration of partitions
 
-| Has RO stores 	Has RW stores  	Finished RO stores 	Rollback Action [ in the correct order ] 
-| T 	T 	T 	rollback cluster change + swap
-| T 	T 	F 	nothing to do since "rebalance state change" should have removed everything
-| T 	F 	T 	won't be triggered since hasRW is false
-T 	F 	F 	nothing to do since "rebalance state change" should have removed everything
-F 	T 	T 	rollback cluster change
-F 	T 	F 	won't be triggered
-F 	F 	T 	won't be triggered
-F 	F 	F 	won't be triggered
-
+| Has RO stores 	| Has RW stores |  	Finished RO stores | 	Rollback Action [ in the correct order ] |
+| T 	|T 	|T |	rollback cluster change + swap|
+| T 	|T |	F |	nothing to do since "rebalance state change" should have removed everything|
+| T 	|F |	T |	won't be triggered since hasRW is false|
+|T 	|F |	F |	nothing to do since "rebalance state change" should have removed everything|
+|F 	|T |	T |	rollback cluster change|
+|F 	|T |	F |	won't be triggered|
+|F 	|F |	T |	won't be triggered|
+|F 	|F |	F |	won't be triggered|
 
 h4. What happens on the stealer node side during 5 ( d, f )?
 
@@ -91,33 +90,26 @@ The stealer node on receiving a "unit of migration" [ unit => single stealer + s
 * Start migration of the store partitions from the donor node => PARALLEL [ setMaxParallelStoresRebalancing ]. At the end of every store migration remove it from the list rebalance state change [ so as to stop redirecting stores ]
 
 h4. What about the donor side?
+
 The donor node has no knowledge for rebalancing at all and keeps behaving normally.
 
 h4. What about my data consistency during rebalancing?
 
-Rebalancing process has to maintain data consistency guarantees during rebalancing, We are doing it through a proxy based design. 
-Once rebalancing starts *StealerNode* is the new master for all rebalancing partitions, All the clients talk directly to stealerNode for all the requests for these partitions. Stealer Node internally make proxy calls to the original donor node to return correct data back to the client.The process steps are
+Rebalancing process has to maintain data consistency guarantees during rebalancing, We are doing it through a proxy based design. Once rebalancing starts the stealer node is the new master for all rebalancing partitions, All the clients talk directly to stealer node for all the requests for these partitions. Stealer node internally make proxy calls to the original donor node to return correct data back to the client.The process steps are
 
-# Client request stealerNode for key 'k1' belonging to partition 'p1' which is currently being migrated/rebalanced.
-# StealerNode looks at the key and understands that this key is part of a rebalancing partition
-# StealerNode makes a proxy call to donorNode and get the List of values as returned by the donorNode.
-** StealerNode makes getAll call to donorNode if client made a getAll() call.
-# StealerNode does local put for all (key,value) pairs *ignoring all ObsoleteVersionException*
-# StealerNode now should have all the versions from the original node and now does normal local get/put/getAll operations. 
-** *In this scheme all new puts goes only to stealerNode as intended, a proxy get() call is still made to maintain version correctness.*
+# Client request stealer node for key 'k1' belonging to partition 'p1' which is currently being migrated/rebalanced.
+# Stealer node looks at the key and understands that this key is part of a rebalancing partition
+# Stealer node makes a proxy call to donor node and gets the list of values as returned by the donor node.
+# Stealer node does local put for all (key,value) pairs *ignoring all ObsoleteVersionException*
+# Stealer node now should have all the versions from the original node and now does normal local get/put/ getAll operations. 
 
 h4. And how do my clients know the changes?
 
-Voldemort client currently bootstrap from the bootstrap URL at the start time and use the returned cluster/stores metadata for all subsequent operation. Rebalancing mandates that the cluster/store metadata can change during rebalancing and we needed a mechanism to tell client that they should rebootstrap if they have old metadata.
+Voldemort client currently bootstrap from the bootstrap URL at the start time and use the returned cluster/stores metadata for all subsequent operation. Rebalancing results in the cluster metadata change and  so we need a mechanism to tell clients that they should rebootstrap if they have old metadata.
 
-# Client Side Routing bootstrapping: This is the most common way of using Voldemort, where the client is smart, boostrap at the start and then uses the correct routing to query Voldemort in a single hop. 
-## Voldemort server now throws an *InvalidMetadataException* if it sees a request from a client for a partition which do not belong to them. 
-## On seeing the InvalidMetadataException the client is supposed to re-bootstrap from the bootstrap url which will have the correct cluster metadata.
+# Client Side routing bootstrapping: Since the client will be using the old metadata during rebalancing the server now throws an *InvalidMetadataException* if it sees a request for a partition which does not belong to it. On seeing this special exception the client is re-bootstraps from the bootstrap url and will hence pick up the correct cluster metadata.
 
-# ServerSide routing bootstrapping: The other way of using Voldemort is to make calls to any server with enable_routing flag in request set to true and server re-routes the query to correct node. So client gets the values in multiple (2) hops.
-## ServerSide routing was being handled by RoutedStore class initialized on the VoldemortServer
-## We have extended this class to have similar feature to catch InvalidMetadataException and bootstrap as needed.
-## Clients using Serverside Routing (python/ruby) should not need any change at all as this layer will hide that detail from them.
+# Server side routing bootstrapping: The other method of routing i.e. make calls to any server with enable_routing flag set to true and with re-routing to the correct location taking place on the server side ( i.e. 2 hops ). In this approach we've added a *RebootstrappingStore* which picks up the new metadata in case of change.
 
 h2. How to start rebalancing?
 
