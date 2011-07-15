@@ -29,6 +29,8 @@ Over time we started facing a lot of problems with the old thread pool based
 
 <h1> New features added</h1> 
 
+Following is a high level overview of all the new features that we've added to Voldemort. 
+
 <h3> Read-only stores </h3>
 - Admin based swapper
 
@@ -42,7 +44,6 @@ Over time we started facing a lot of problems with the old thread pool based
 
 <h3> New clients</h3>
 - Python
-
 - Ruby
 
 <h3> Key distribution generator</h3>
