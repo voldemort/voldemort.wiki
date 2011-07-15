@@ -135,3 +135,14 @@ If anything fails we can rollback easily ( as long as --delete was not used whil
      ./bin/voldemort-admin-tool.sh --async stop --async-id [comma separated list of async jobs ] --url [ url ] --node [ node on which the async job is running ]
 ** To clear the rebalancing information on a particular node 
      ./bin/voldemort-admin-tool.sh --clear-rebalancing-metadata --url [ url ] --node [ node-id ]
+
+
+h2. What is left to make this process better?
+
+a) Execute tasks should be smarter and choose tasks to execute so as to avoid two disk sweeps happening on the same node.
+
+b) Fix deletes! - Make it run at the end instead of in the middle [ Even though I'll never run this in production ]
+
+c) Logging - Currently we propagate the message at the lowest level all the way to the top. Instead we should try to make a better progress bar ( "Number of stores completed - 5 / 10" ) and push that upwards.
+
+d) Currently the stealer node goes into REBALANCING_MASTER state and doesn't allow any disk sweeps ( like slop pusher job, etc ) from not taking place. But what about the poor donor node?
