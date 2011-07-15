@@ -1,10 +1,5 @@
 Voldemort has changed a lot since its last release around a year back. I've tried to document every new feature that we've added over the past one year along with the necessary upgrading that would be required to get this running. Some of them are massive changes and some are small. So it would be advisable to first test out all these changes in some sort of staging environment before pushing to your production Voldemort instances. 
 
-<h2> Voldemort @ LinkedIn </h2>
-- Multi-datacenters ( some mindblowing numbers )
-- Many small clusters vs huge clusters
-- Future of Voldemort
-
 <h3> Read-only stores </h3>
 We've tried to maintain backwards compatibility by supporting reading data in the old format ( http://project-voldemort.com/blog/2009/06/building-a-1-tb-data-cycle-at-linkedin-with-hadoop-and-project-voldemort/ ). But over the past one year we've iterated a lot on the storage format to aid rebalancing. In the process we went through two iterations and have finally come up with a storage format which makes rebalancing easy. More about this in the "New features" section.
 
