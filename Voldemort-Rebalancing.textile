@@ -3,7 +3,7 @@ Voldemort Rebalancing project aims to provide capability to add/delete nodes, mo
 # Deletion of nodes from cluster. 
 # Load balancing of data inside a cluster. 
 
-h2. Requirements
+h4. Requirements
 
 These are the requirements for Voldemort rebalancing project.
 # No downtime 
@@ -12,14 +12,13 @@ These are the requirements for Voldemort rebalancing project.
 # Minimal and tunable performance impact on the cluster.
 # Push button user interface ( TODO )
 
-h1. Rebalancing Process 
+h4. Assumptions
 
-These are the main assumptions/design choices
 # Only one rebalancing process at one time on the cluster should be running.
 # Partitions to key mapping is not changed during rebalancing instead partitions ownerships (node to partition mapping) is changed and entire partitions are migrated across nodes. 
 # User needs to create the new target cluster metadata ( We provide a tool to help them )
 
-h2. Rebalancing Terminology
+h4. Rebalancing Terminology
 
 The Rebalancing process has three participants during rebalancing
 # *Rebalance Controller* : Initiates rebalancing on the cluster by providing a target cluster metadata, can be started on any node ( preferably none of the Voldemort nodes ) which can make socket calls to all nodes in the cluster
@@ -29,8 +28,7 @@ The Rebalancing process has three participants during rebalancing
 ** Some other secondary nodes which may need to steal data due to secondary movements
 # *Donor Nodes* : The nodes from where the data is copied
 
-
-h2. How do we achieve this?
+h2. What are the actual steps performed during rebalancing?
 
 Following are the steps that we go through to rebalance successfully. The controller initiates the rebalancing and then waits for the completion.
 
@@ -57,7 +55,7 @@ Compare the targetCluster.xml provided and add all new nodes to currentCluster.x
 ### !hasROStore AND hasRWStore => Change the cluster metadata on all nodes AND Change rebalancing state [ with RW stores information ] on all stealer nodes
 ** Start multiple units of migration of all RW Stores data [ With redirecting happening ]. At the end of migration delete the rebalancing state => Done with parallelism ( max parallel rebalancing )
 
-h4. What about the failure scenarios?
+h2. What about the failure scenarios?
 
 Extra precaution has been taken and every step ( 5 [ c,d,e,f ] ) has a rollback strategy
 
@@ -82,18 +80,18 @@ Rollback strategy for
 |F 	|F |	T |	won't be triggered|
 |F 	|F |	F |	won't be triggered|
 
-h4. What happens on the stealer node side during 5 ( d, f )?
+h2. What happens on the stealer node side during 5 ( d, f )?
 
 The stealer node on receiving a "unit of migration" [ unit => single stealer + single donor node migration ] and does the following
 * Check if the rebalancing state change was already done [ i.e. 5 ( c, e ) was successfully completed ]
 * Acquire a lock for the donor node [ Fail if donor node was already rebalancing ]
 * Start migration of the store partitions from the donor node => PARALLEL [ setMaxParallelStoresRebalancing ]. At the end of every store migration remove it from the list rebalance state change [ so as to stop redirecting stores ]
 
-h4. What about the donor side?
+h2. What about the donor side?
 
 The donor node has no knowledge for rebalancing at all and keeps behaving normally.
 
-h4. What about my data consistency during rebalancing?
+h2. What about my data consistency during rebalancing?
 
 Rebalancing process has to maintain data consistency guarantees during rebalancing, We are doing it through a proxy based design. Once rebalancing starts the stealer node is the new master for all rebalancing partitions, All the clients talk directly to stealer node for all the requests for these partitions. Stealer node internally make proxy calls to the original donor node to return correct data back to the client.The process steps are
 
@@ -103,7 +101,7 @@ Rebalancing process has to maintain data consistency guarantees during rebalanci
 # Stealer node does local put for all (key,value) pairs *ignoring all ObsoleteVersionException*
 # Stealer node now should have all the versions from the original node and now does normal local get/put/ getAll operations. 
 
-h4. And how do my clients know the changes?
+h2. And how do my clients know the changes?
 
 Voldemort client currently bootstrap from the bootstrap URL at the start time and use the returned cluster/stores metadata for all subsequent operation. Rebalancing results in the cluster metadata change and  so we need a mechanism to tell clients that they should rebootstrap if they have old metadata.
 
