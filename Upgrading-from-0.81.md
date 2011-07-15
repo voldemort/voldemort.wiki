@@ -17,8 +17,8 @@ This had two problems (a) maintenance of the temporary space got out of control 
 
     my_store/
        version-123/
-       latest -> version-124/
-       version-125/
+       version-124/
+       latest -> version-124
 
 Having chronologically increasing numbers allowed users to understand which version they are pushing. Also since the version number can be specified during the push, users can now specify timestamps and get their push history. 
 
