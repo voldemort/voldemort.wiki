@@ -13,3 +13,5 @@ Applications and organizations using Voldemort include :
     * Jive's SBS cache redesign using Voldemort described in three segments: [[ part 1 | https://community.jivesoftware.com/blogs/jivespace/2010/07/27/the-jive-sbs-cache-redesign-part-1 ]],  [[ part 2 | https://community.jivesoftware.com/blogs/jivespace/2010/07/28/the-jive-sbs-cache-redesign-part-2 ]] and  [[ part 3 | https://community.jivesoftware.com/blogs/jivespace/2010/07/29/the-jive-sbs-cache-redesign-part-3 ]]
 * [[ Mendeley | http://www.mendeley.com ]]
      * Read-only stores - Publication Statistics, Article Catalogue Indexes, Tag Trending Data, much more..
+* [[ eBay Inc| http://www.ebay.com ]]
+     * Read-only stores for distributed lookups
