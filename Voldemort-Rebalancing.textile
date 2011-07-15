@@ -111,22 +111,27 @@ Voldemort client currently bootstrap from the bootstrap URL at the start time an
 
 h2. How to start rebalancing?
 
-# Step 0: Make sure cluster is not doing rebalancing. The metadata
+# Step 1: Make sure cluster is not doing rebalancing. 
+** The rebalancing steal info should be null
     ./bin/voldemort-admin-tool.sh --get-metadata rebalancing.steal.info.key --url [ url ]
-    
-# Step 1 : Create a target cluster.xml.
-** If adding new nodes, add the new nodes to cluster.xml with intended partition ownerships.
-** If doing data load balancing just change the intended partition ownerships.
-# Step 2 : Check all the nodes in the cluster are up and running at the right ports as specified in the target cluster.xml.
-** If adding new nodes to the cluster, start them with an cluster.xml with empty partition list.
-# Step 3: Start a rebalance Controller. 
+** The servers should be NORMAL_STATE
+    ./bin/voldemort-admin-tool.sh --get-metadata server.state --url [ url ]
+** To check whether the keys were moved correctly we need to save some keys and later check if they have been migrated to their new locations
+    ./bin/voldemort-rebalance.sh --current-cluster [ current_cluster ] --current-stores [ current_stores_path ] --entropy false --output-dir [ directory where we'll store the keys for later use. Keys are stored on a per store basis ]
+** Generate the new cluster xml. This can be done either by hand or if you want to do it automatically here is a tool to do to
+    ./bin/voldemort-rebalance.sh --current-cluster [ current_cluster_path ] --target-cluster [ should be the same as current-cluster but with new nodes put in with empty partitions ] --current-stores [ current_stores_path ] --generate
+** Run the new metadata through key-distribution generator to get an idea of skew if any. Make sure your standard deviation is close to 0.
+    ./bin/run-cluster.sh voldemort.utils.KeyDistributionGenerator --cluster-xml  [ new_cluster_xml_generated_above ] --stores-xml [ stores_metadata ] 
+** Use the new_cluster_xml and run the real rebalancing BUT first with --show-plan ( to check what we're going to move )
+    ./bin/voldemort-rebalance.sh --url [ url ] --target-cluster [ new_cluster_metadata_generated ] --show-plan
+** Run the real deal
+    ./bin/voldemort-rebalance.sh --url [ url ] --target-cluster [ new_cluster_metadata_generated ]
+** Monitor by checking the async jobs
+    ./bin/voldemort-admin-tool.sh --async get --url [ url ]
 
-bc. bin/voldemort-rebalance.sh --url bootstrapURL --cluster targetCluster.xml  --parallelism maxParallelRebalancing --no-delete
-Arguments:
-bootstrapUrl: bootstrap voldemort server url.(should point to a node in the cluster and not the new nodes)
-targetCluster.xml: The final desired cluster configuration.
-maxParallelRebalancing: maximum parallel transfers to start
---no-delete: If set, do not delete data from original nodes after transfering.
 
-
-# Step 4 : monitor the output on RebalanceController shell, this should output the rebalancing steps, success/failed information. 
+If anything fails we can rollback easily ( as long as --delete was not used while running voldemort-rebalance.sh )
+** To stop an async process 
+     ./bin/voldemort-admin-tool.sh --async stop --async-id [comma separated list of async jobs ] --url [ url ] --node [ node on which the async job is running ]
+** To clear the rebalancing information on a particular node 
+     ./bin/voldemort-admin-tool.sh --clear-rebalancing-metadata --url [ url ] --node [ node-id ]
