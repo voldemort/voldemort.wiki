@@ -1,8 +1,7 @@
 Voldemort has changed a lot since its last release around a year back. I've tried to document every new feature that we've added over the past one year along with the necessary upgrading that would be required to get this running. Some of them are massive changes and some are small. So it would be advisable to first test out all these changes in some sort of staging environment before pushing to your production Voldemort instances. 
 
-<h3> Read-only stores </h3>
-We've tried to maintain backwards compatibility by supporting reading data in the old format ( http://project-voldemort.com/blog/2009/06/building-a-1-tb-data-cycle-at-linkedin-with-hadoop-and-project-voldemort/ ). But over the past one year we've iterated a lot on the storage format to aid rebalancing. In the process we went through two iterations and have finally come up with a storage format which makes rebalancing easy. More about this in the "New features" section.
-
+<h4> Read-only stores </h4>
+A lot has changed for read-only stores over the past one year. In general our aim has been to (a) improve the experience of pushing / swapping stores (b) aiding in rebalancing. 
 
 <h3>Directory structure change</h3>
 The first most important change we made to the read-only stores is the directory structure to store the static files. The old format was as follows : 
@@ -48,9 +47,9 @@ We completely reversed the number nomenclature. This way the user could mention 
     - Change symbolic link to new folder
     - Open the files in the version directory pointed by symbolic links
 
-So now my fetching to the same folder we are centralizing the location of data and making debugging easier. Also swapping is easier - a change in the symbolic link compared to multiple file renames. Finally having chronologically increasing numbers allowed users to understand which version they are pushing. Users can use this to push version = timestamps and get thereby get their push history. 
+So now by fetching to the same folder we are centralizing the location of data and making debugging easier. Also swapping is easier - a change in the symbolic link compared to multiple file renames. Finally having chronologically increasing numbers allowed users to understand which version they are pushing. Users can use this to push version = timestamps and get thereby get their push history. 
 
-More details for upgrading is [here](https://github.com/voldemort/voldemort/wiki/Upgrading-from-0.81)
+To upgrade from the current version you'll need to do a rolling restart while running "./contrib/hadoop-store-builder/bin/grandfather-readonly.sh <current read-only data folder>" on every node. This scripts grandfathers the folder names and inverts the numbers. 
 
 <h3>Better fetching / swap tool</h3>
 
@@ -72,37 +71,39 @@ Also if you are power user of read-only stores you would have come across two fa
 Both of these problems have been solved in the new admin based tool where-in we automatically (a) rollback on other nodes as well (b) delete the redundant data pushed. To get access this look at [AdminStoreSwapper](http://project-voldemort.com/javadoc/all/voldemort/store/readonly/swapper/AdminStoreSwapper.html#AdminStoreSwapper%28voldemort.cluster.Cluster,%20java.util.concurrent.ExecutorService,%20voldemort.client.protocol.admin.AdminClient,%20long,%20boolean,%20boolean%29) class
 
 <h3> Storage format change</h3>
+We've tried to maintain backwards compatibility by supporting reading data in the old format ( as shown [here]( http://project-voldemort.com/blog/2009/06/building-a-1-tb-data-cycle-at-linkedin-with-hadoop-and-project-voldemort/ ) ). But over the past one year we've iterated a lot on the storage format to aid rebalancing. In the process we went through two iterations and have finally come up with a storage format which makes rebalancing easy. More about this in the "New features" section.
+
+Let's start by recapping what the old storage format looked like. 
 - Diagram + motivation to try different storage formats
 - Birthday paradox
 
 
 
 
-To upgrade from the current version you'll need to do a rolling restart while running "./contrib/hadoop-store-builder/bin/grandfather-readonly.sh <current read-only data folder>" on every node. This scripts grandfathers the folder names and inverts the numbers. 
+<h4> Rebalancing</h4>
 
-<h3> NIO changes </h3>
+<h4> NIO changes </h4>
 Over time we started facing a lot of problems with the old thread pool based 
 
-<h1> New features added</h1> 
+<h4> Hinted handoff</h4>
 
-Following is a high level overview of all the new features that we've added to Voldemort. 
+<h4> Server side transforms</h4>
 
-<h3> Read-only stores </h3>
-For all read-only stores changes read [this](https://github.com/voldemort/voldemort/wiki/Voldemort-Read-only-stores) 
+<h4> Topology aware routing</h4>
 
-<h3> Hinted handoff</h3>
+<h4> Web Manager</h4>
 
-<h3> Server side transforms</h3>
+<h4> New clients</h4>
+Eventhough we've paid a lot of emphasis on our Java client ( which does client side routing ), we've seen a lot of traction from Ruby and Python developers. In the latest release we've upgraded both are Python and Ruby clients. Both of these clients depend on server side routing. The Python client supports both raw and binary JSON serialized stores. The Ruby client currently only supports "string" serialized stores. Adding support for clients in other languages is very easy and we have a documentation [here](https://github.com/voldemort/voldemort/wiki/Writing-own-client-for-Voldemort) talking about the protocol implementation. 
 
-<h3> Topology aware routing</h3>
+More details can be found [here](https://github.com/voldemort/voldemort/blob/master/clients/python/README) and [here](https://github.com/voldemort/voldemort/blob/master/clients/ruby/README.md)
 
-<h3> Web Manager</h3>
+<h4> Key distribution generator</h4>
+One of most frequent questions we get from users is what is the best way to create the cluster metadata. We need to answer two questions here while generating the metadata
 
-<h3> New clients</h3>
-- Python
-- Ruby
+* How many partitions per node?
+* How to map the partitions to a node? 
 
-<h3> Key distribution generator</h3>
+For both the questions its very tough to say that we have the correct metadata unless we have a metric to measure success. The basic thumbrule for the first question is that we should keep more partitions than the number of nodes. This gives us some buffer space to move the partition ownership to new nodes in the future. But for the mapping part we tend to rely on randomness to give us the best answer. To measure success of your metadata we've created a tool which calculates the skewness of your data. The metric calculated is standard deviation from the fair distribution ( 1 / [ number of nodes ] ). This is calculated by running through a set of random keys and calculating hits for every nodes. A value close to zero means we have a fair distribution. 
 
-<h3> Rebalancing</h3>
-
+To run this tool use ./bin/run-class.sh voldemort.utils.KeyDistributionGenerator
