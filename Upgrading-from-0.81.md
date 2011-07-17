@@ -73,25 +73,65 @@ Both of these problems have been solved in the new admin based tool where-in we 
 <h3> Storage format change</h3>
 We've tried to maintain backwards compatibility by supporting reading data in the old format ( as shown [here]( http://project-voldemort.com/blog/2009/06/building-a-1-tb-data-cycle-at-linkedin-with-hadoop-and-project-voldemort/ ) ). But over the past one year we've iterated a lot on the storage format to aid rebalancing. In the process we went through two iterations and have finally come up with a storage format which makes rebalancing easy. More about this in the "New features" section.
 
-Let's start by recapping what the old storage format looked like. 
+Let's start by recapping what the old storage format looked like.
+ 
 - Diagram + motivation to try different storage formats
 - Birthday paradox
 
 
-
-
 <h4> Rebalancing</h4>
 
+Voldemort already had a very old version of rebalancing which had some problems :
+
+* Incorrect plan generation - The first phase of rebalancing takes as its input the existing metadata and the desired future cluster metadata. It then generates a plan which consists of steps that need to be execute in order to move partitions over from one node to the other. One of the major issues ( as highlighted in Issue 288 - http://code.google.com/p/project-voldemort/issues/detail?id=288 ) was that this plan assumed that data stored on the node was not partition aware ( i.e. when storing data on a particular node we don't differentiate between partitions ). This was a valid assumption when written because initially we wanted to only support rebalancing of BDB stores. But over time the need to add rebalancing for MySQL / Read-only stores required that we fix this. 
+
+* No checkpoints - Since rebalancing data transfer can be a long running processes it becomes necessary that we checkpoint periodically. 
+
+* No tooling - We didn't have tooling to restore back to a good state. So if one of the rebalancing steps failed there was no way to restore back to a good state without bringing down the box, removing the .temp folder containing the metadata and restarting again.
+
+The new version of Voldemort solves all of these problems by doing the following
+
+* The plan generation is done independent of how the data is stored. The full plan is then passed down all the way to the stealer nodes where we make the decision whether to run any optimization or not. This approach is perfect from the standpoint of extensibility since future addition of storage engines won't require any more changes to plan generation.
+
+* The problem of checkpointing can be solved by increasing the granularity of transfer. So for example if we are moving 10 primary partitions instead of moving all of them at once, we should aim to move it in batches of a smaller number and then checkpoint the information. The new version allows the user to specify the 'batch size'
+
+* Tons of tooling has been added to the Voldemort admin tool. This tool now has the ability to (a) list / stop any asynchronous rebalancing jobs (b) list / update any rebalancing metadata on the node (c) if we realize redirections are causing a problem, switch them off through JMX. All of these required a restart of nodes in the previous version.  
+
+We have tons of work to do in this area to make rebalancing more robust. Our current approach is to run a "stealer driven rebalancing" ( i.e. stealer co-ordinates the rebalancing ). This has the disadvantage that now we might end up doing a lot of complete disk sweeps on the same donor node multiple times. This approach can be improved by making rebalancing "donor driven". Another area we need help from external contributors is our GUI for rebalancing. Being able to press button rebalance and get an approximate percent completed progress bar would make it more intuitive. 
+
+For more details about rebalancing read [this](https://github.com/voldemort/voldemort/wiki/Voldemort-Rebalancing). 
+
 <h4> NIO changes </h4>
-Over time we started facing a lot of problems with the old thread pool based 
+Over time we started facing a lot of problems with the legacy thread-per-socket blocking I/O based client + server. We have now changed our defaults to the new non-blocking implementation of both client + server which multiplexes using just a fixed number of threads. This is good from an operations perspective on the server because now we don't have to manually keep bumping up the maximum number of threads when new clients are added.  From the client's perspective we now won't need to worry about thread pool exhaustion due to slow responses from slow servers. 
+
+In terms of configuration we no more need 'max.threads' parameter on the server side. The only parameters to worry about on the client side is 'selectors' and on the server side ( 'enable.nio.connectors', 'nio.connector.selectors' and 'nio.admin.connector.selectors' )
 
 <h4> Hinted handoff</h4>
+With the new release we've added a new consistency mechanism called hinted handoff. This mechanism gets triggered during put()s and delete()s when we have successfully satisfied our quorum but have still received failures from some of the remaining N-W replicas ( replication factor - required writes ). Without hinted handoff these failed remaining replicas would become out of sync. They would then lazily sync up during read-repair. To decrease this "lazy sync-up", hinted handoff stores a "hint" about this failure on one of the live nodes. Then every N ( 'slop.frequency.ms' on server side ) ms these live nodes try to push their hints out to the nodes which were down. 
+
+To enable hinted handoff you need to do three things
+
+a) Use the pipeline routed store - This is on by default in the latest version of our code
+b) Setup your store definition to support hinted handoff - We support hinted handoff on a per store basis. You need to add <code> <hinted-handoff-strategy>proximity-handoff</hinted-handoff-strategy> </code> to your store definition. This tells the client how it should decide the live nodes
+c) Setup the slop engine and pusher job - We need to finally store these "hints" ( or as we call it "slops" ) into another store on every node. We call this store the "slop store". Also we need to setup a scheduled job which would iterate over all the keys in this "slop store" and try to push it out to nodes when they come back up. For more information about the various configurations required to get this setup on the server read [this](https://github.com/voldemort/voldemort/wiki/Hinted-Handoff)
 
 <h4> Server side transforms</h4>
+Voldemort had support for *views* which allowed users to specify a transform function on their store and save it on the server side. But we had an internal use case at LinkedIn we wanted to apply a different transform for every type of request that we made. For example, say our value is a list of integers. Then instead of having 2 different *views*, one which calculates the max of integers and the other which does an average, server side transforms allows you to do something like this get ( key, add_transform ) AND get ( key, average_transform ). 
+
+For more details about server side transforms look check out [StoreClient]( http://project-voldemort.com/javadoc/all/voldemort/client/StoreClient.html#get(K, java.lang.Object) ) interface
 
 <h4> Topology aware routing</h4>
+The current default routing algorithm is based on the original routing algorithm described in the Amazon Dynamo paper. To generate the preference list ( i.e. list of nodes a key would belong on ), we would hash to a partition on the ring and then keeping jumping till we found the next N-1 ( where N = replication-factor ) partitions ( each belonging to a different node ). 
 
+We wanted to extend this strategy to support routing in a multi-datacenter scenario. For the same we came up with a generic routing scheme called 'zone-routing'. In this strategy we cluster nodes together into 'zones'. Then while generating the preference list we add one more constraint while jumping the ring. We try to get partitions belong to a different node and zone ( depending the replication factor mentioned for a zone ). 
+
+For more information read [this](https://github.com/voldemort/voldemort/wiki/Topology-awareness-capability)
+. In summary you only need to add the <routing-strategy>, <zone-count-read>, <zone-count-write> and <zone-replication-factor> tags to your store definitions to get started. It is also important that we set the zone id of the client in order for it to make reorder the preference list to do operations on the local zone only ( This can be done by setting 'client_zone_id' parameter ).
+ 
 <h4> Web Manager</h4>
+Every month at LinkedIn we have a day dedicated to working on any project that we like. It was during one of these one of our engineers, Matthew Hayes, came up with the idea to build a simple GUI in JRuby. The GUI has some basic functionality such as retrieving values, checking store definition, adding stores, etc. But it has been heavily tailored to suite stores which use simple string serialization. To play with it check out [this](https://github.com/voldemort/voldemort/tree/release-090/contrib/web-manager) page
+
+Here is a snapshot of the landing page.
 
 <h4> New clients</h4>
 Eventhough we've paid a lot of emphasis on our Java client ( which does client side routing ), we've seen a lot of traction from Ruby and Python developers. In the latest release we've upgraded both are Python and Ruby clients. Both of these clients depend on server side routing. The Python client supports both raw and binary JSON serialized stores. The Ruby client currently only supports "string" serialized stores. Adding support for clients in other languages is very easy and we have a documentation [here](https://github.com/voldemort/voldemort/wiki/Writing-own-client-for-Voldemort) talking about the protocol implementation. 
