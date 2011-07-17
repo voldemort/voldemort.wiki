@@ -34,6 +34,15 @@ To enable hinted handoff, specify the strategy type in a store definition - in s
     <hinted-handoff-strategy>proximity-handoff</hinted-handoff-strategy>
 </code>
 
+On the server side these are the parameters that you can use 
+
+| Parameter | Default | What it means |
+| slop.store.engine	| bdb	| What storage engine should we use for storing misdelivered messages that need to be rerouted?|
+| slop.pusher.enable	| true	| Enable the slop pusher job which pushes every 'slop.frequency.ms' ms |
+| slop.read.byte.per.sec| 	10 * 1000 * 1000	| Slop max read throughput |
+| slop.write.byte.per.sec| 	10 * 1000 * 1000	| Slop max write throughput |
+| pusher.type	| StreamingSlopPusherJob	| Job type to use for pushing out the slops |
+| slop.frequency.ms	| 5 * 60 * 1000	| Frequency at which we'll try to push out the slops |
 
 
 
