@@ -124,19 +124,19 @@ h2. How to start rebalancing?
     ./bin/run-cluster.sh voldemort.utils.KeyDistributionGenerator --cluster-xml  [ new_cluster_xml_generated_above ] --stores-xml [ stores_metadata ] 
 ** Use the new_cluster_xml and run the real rebalancing BUT first with --show-plan ( to check what we're going to move )
     ./bin/voldemort-rebalance.sh --url [ url ] --target-cluster [ new_cluster_metadata_generated ] --show-plan
-
-This step first re-generates the plan. The plan is a series of 'stealer-donor' node copying plans. By default we do only one 'stealer-donor' tuple movement at once. You can increase this by setting --parallelism option. 
-
 ** Run the real deal
     ./bin/voldemort-rebalance.sh --url [ url ] --target-cluster [ new_cluster_metadata_generated ]
 ** Monitor by checking the async jobs
     ./bin/voldemort-admin-tool.sh --async get --url [ url ]
+
+The following takes place when we are running the real rebalancing (i) Pick batch of partitions to move (ii) Generate transition plan (iii) Execute the plan as a series of 'stealer-donor' node copying steps. By default we do only one 'stealer-donor' tuple movement at once. You can increase this by setting --parallelism option. 
 
 If anything fails we can rollback easily ( as long as --delete was not used while running voldemort-rebalance.sh )
 ** To stop an async process 
      ./bin/voldemort-admin-tool.sh --async stop --async-id [comma separated list of async jobs ] --url [ url ] --node [ node on which the async job is running ]
 ** To clear the rebalancing information on a particular node 
      ./bin/voldemort-admin-tool.sh --clear-rebalancing-metadata --url [ url ] --node [ node-id ]
+
 
 Following are some of the configurations that will help you on the server side
 
