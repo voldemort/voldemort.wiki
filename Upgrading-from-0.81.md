@@ -59,7 +59,7 @@ b) No way of monitoring progress of fetch.
 
 Since we had already planned to consolidate all our "administrative" operations to the admin service we decided to port this functionality over. Thus we have introduced the new "admin based fetch / swap tool" which has is more reliable and reports progress. 
 
-You can run this using ./contrib/hadoop-store-builder/bin/swap-store.sh --admin [ commands ].
+You can run this using <code> ./contrib/hadoop-store-builder/bin/swap-store.sh --admin [ commands ]. </code>
 
 <h3> Automatic rollbacks </h3>
 
@@ -71,13 +71,16 @@ Also if you are power user of read-only stores you would have come across two fa
 Both of these problems have been solved in the new admin based tool where-in we automatically (a) rollback on other nodes as well (b) delete the redundant data pushed. To get access this look at [AdminStoreSwapper](http://project-voldemort.com/javadoc/all/voldemort/store/readonly/swapper/AdminStoreSwapper.html#AdminStoreSwapper%28voldemort.cluster.Cluster,%20java.util.concurrent.ExecutorService,%20voldemort.client.protocol.admin.AdminClient,%20long,%20boolean,%20boolean%29) class
 
 <h3> Storage format change</h3>
-We've tried to maintain backwards compatibility by supporting reading data in the old format ( as shown [here]( http://project-voldemort.com/blog/2009/06/building-a-1-tb-data-cycle-at-linkedin-with-hadoop-and-project-voldemort/ ) ). But over the past one year we've iterated a lot on the storage format to aid rebalancing. In the process we went through two iterations and have finally come up with a storage format which makes rebalancing easy. More about this in the "New features" section.
+We've tried to maintain backwards compatibility by supporting reading data in the old format ( as shown [here]( http://project-voldemort.com/blog/2009/06/building-a-1-tb-data-cycle-at-linkedin-with-hadoop-and-project-voldemort/ ) ). But over the past one year we've iterated a lot on the storage format to aid with rebalancing. In the process we went through two iterations and have finally came up with a storage format  which has a better memory footprint and supports iteration. 
 
-Let's start by recapping what the old storage format looked like.
- 
-- Diagram + motivation to try different storage formats
-- Birthday paradox
+Let's start by recapping what the old storage format looked like. The old storage format would hash the key to a particular node and then we would store all keys in chunk files ( a chunk = pair of .index and .data files ) totally agnostic of the partition information. This obviously isn't good from rebalancing's perspective because if we need to move only a sub-set of the partitions belong to the node we need to go over the complete set and strip the relevant data out. Also besides stripping it out we also need to merge the data on the receiving ( stealer ) end while merging it in the correct sorted order. 
 
+To solve this problem we decided to take the approach of storing chunk files on a per [ primary partition + replica ] basis ( let's call it a bucket ). So for example if we have a key which maps to [ Partition 19 ( Node 2 ), Partition 20 ( Node 1 ), Partition 22 ( Node 3 ) ] this will be stored on Node 2 in the bucket 19_0, on Node 1 in the bucket 19_1 and on Node 3 in the bucket 19_2 . So compared to the the older format where-in we had chunk files on a per node basis [ like  ( 0.data, 1.data, ... ) ] we now have chunk files on the bucket basis [ like ( 19_0_0.data, 19_0_1.data ) ]. So rebalancing is now as simple as moving all the chunk files for a particular bucket over to the new node. 
+
+We also tweaked the data layout in the .data and .index files. The following diagram shows the exact change.
+
+
+The simple change we did was to cut down on the size of the md5(key) that we store in the index files and save collided values in the data file as a list. Optimizing the space of the index files is very important since these files are mmap-ed and take up space in the OS page cache. Then the next important question was, how many bytes do we trim down the key to? This is where the famous "birthday paradox":http://en.wikipedia.org/wiki/Birthday_problem helped us. This theorem says that if we want to retrieve n random integers from a uniform distribution of range [1, x], the probability that atleast 2 numbers are the same is ~ 1 – e^(-n(n-1)/2x). Mapping this to our read-only stores scenario at LinkedIn, currently we are storing the recommendations for our 100 million member user base. So n = 100 million and x = 2^128 [ 16 bytes = 128 bits ] gives us a probability of close to 0. Decreasing this to say 4 bytes ( i.e. 32 bit ) gave a high probability of 1 – exp((-100*10^6 * ( 100*10^6 –1)  / (2^33)) ~ 1. But if we instead cut it by half to 8 bytes we get a very low probability of 1 – exp((-100*10^6 * (100*10^6-1) / ( 2^65)) ~ 2.0000e-04. This is probability of one collision and obviously the probability of more than one collision decreases further. Hence now in order to save the mmap-ed file size we add an overhead of a key comparison + space to save the key in the data file.
 
 <h4> Rebalancing</h4>
 
@@ -111,9 +114,9 @@ With the new release we've added a new consistency mechanism called hinted hando
 
 To enable hinted handoff you need to do three things
 
-a) Use the pipeline routed store - This is on by default in the latest version of our code
-b) Setup your store definition to support hinted handoff - We support hinted handoff on a per store basis. You need to add <code> <hinted-handoff-strategy>proximity-handoff</hinted-handoff-strategy> </code> to your store definition. This tells the client how it should decide the live nodes
-c) Setup the slop engine and pusher job - We need to finally store these "hints" ( or as we call it "slops" ) into another store on every node. We call this store the "slop store". Also we need to setup a scheduled job which would iterate over all the keys in this "slop store" and try to push it out to nodes when they come back up. For more information about the various configurations required to get this setup on the server read [this](https://github.com/voldemort/voldemort/wiki/Hinted-Handoff)
+* Use the pipeline routed store - This is on by default in the latest version of our code
+* Setup your store definition to support hinted handoff - We support hinted handoff on a per store basis. You need to add <code> <hinted-handoff-strategy>proximity-handoff</hinted-handoff-strategy> </code> to your store definition. This tells the client how it should decide the live nodes
+* Setup the slop engine and pusher job - We need to finally store these "hints" ( or as we call it "slops" ) into another store on every node. We call this store the "slop store". Also we need to setup a scheduled job which would iterate over all the keys in this "slop store" and try to push it out to nodes when they come back up. For more information about the various configurations required to get this setup on the server read [this](https://github.com/voldemort/voldemort/wiki/Hinted-Handoff)
 
 <h4> Server side transforms</h4>
 Voldemort had support for *views* which allowed users to specify a transform function on their store and save it on the server side. But we had an internal use case at LinkedIn we wanted to apply a different transform for every type of request that we made. For example, say our value is a list of integers. Then instead of having 2 different *views*, one which calculates the max of integers and the other which does an average, server side transforms allows you to do something like this get ( key, add_transform ) AND get ( key, average_transform ). 
@@ -146,4 +149,4 @@ One of most frequent questions we get from users is what is the best way to crea
 
 For both the questions its very tough to say that we have the correct metadata unless we have a metric to measure success. The basic thumbrule for the first question is that we should keep more partitions than the number of nodes. This gives us some buffer space to move the partition ownership to new nodes in the future. But for the mapping part we tend to rely on randomness to give us the best answer. To measure success of your metadata we've created a tool which calculates the skewness of your data. The metric calculated is standard deviation from the fair distribution ( 1 / [ number of nodes ] ). This is calculated by running through a set of random keys and calculating hits for every nodes. A value close to zero means we have a fair distribution. 
 
-To run this tool use ./bin/run-class.sh voldemort.utils.KeyDistributionGenerator
+To run this tool use <code> ./bin/run-class.sh voldemort.utils.KeyDistributionGenerator </code>
