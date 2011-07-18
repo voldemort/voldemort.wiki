@@ -1,7 +1,7 @@
 Voldemort has changed a lot since its last release around a year back. I've tried to document every new feature that we've added over the past one year along with the necessary upgrading that would be required to get this running. Some of them are massive changes and some are small. So it would be advisable to first test out all these changes in some sort of staging environment before pushing to your production Voldemort instances. 
 
 <h4> Read-only stores </h4>
-A lot has changed for read-only stores over the past one year. In general our aim has been to (a) improve the experience of pushing / swapping stores (b) aiding in rebalancing. 
+A lot has changed for read-only stores over the past one year. In general our aim has been to (a) improve the experience of pushing / swapping stores (b) make rebalancing of read-only stores better. 
 
 <h3>Directory structure change</h3>
 The first most important change we made to the read-only stores is the directory structure to store the static files. The old format was as follows : 
@@ -49,13 +49,14 @@ We completely reversed the number nomenclature. This way the user could mention 
 
 So now by fetching to the same folder we are centralizing the location of data and making debugging easier. Also swapping is easier - a change in the symbolic link compared to multiple file renames. Finally having chronologically increasing numbers allowed users to understand which version they are pushing. Users can use this to push version = timestamps and get thereby get their push history. 
 
-To upgrade from the current version you'll need to do a rolling restart while running "./contrib/hadoop-store-builder/bin/grandfather-readonly.sh <current read-only data folder>" on every node. This scripts grandfathers the folder names and inverts the numbers. 
+To upgrade from the current version you'll need to do a rolling restart while running <code>./contrib/hadoop-store-builder/bin/grandfather-readonly.sh [current read-only data folder] </code> on every node. This scripts grandfathers the folder names and inverts the numbers. 
 
 <h3>Better fetching / swap tool</h3>
 
 The old fetch / swap tool would use talk over HTTP and send commands to a servlet running on Voldemort. We had two issues with this
-a) In the case of fetch, a long running process, we'd sometime timeout and not even realize what happened ( while the server would still continue fetching )
-b) No way of monitoring progress of fetch.
+
+* In the case of fetch, a long running process, we'd sometime timeout and not even realize what happened ( while the server would still continue fetching )
+* No way of monitoring progress of fetch.
 
 Since we had already planned to consolidate all our "administrative" operations to the admin service we decided to port this functionality over. Thus we have introduced the new "admin based fetch / swap tool" which has is more reliable and reports progress. 
 
@@ -79,14 +80,15 @@ To solve this problem we decided to take the approach of storing chunk files on 
 
 We also tweaked the data layout in the .data and .index files. The following diagram shows the exact change.
 
+![Storage format change](http://sna-projects.com/voldemort/images/storage_format.png)
 
-The simple change we did was to cut down on the size of the md5(key) that we store in the index files and save collided values in the data file as a list. Optimizing the space of the index files is very important since these files are mmap-ed and take up space in the OS page cache. Then the next important question was, how many bytes do we trim down the key to? This is where the famous "birthday paradox":http://en.wikipedia.org/wiki/Birthday_problem helped us. This theorem says that if we want to retrieve n random integers from a uniform distribution of range [1, x], the probability that atleast 2 numbers are the same is ~ 1 – e^(-n(n-1)/2x). Mapping this to our read-only stores scenario at LinkedIn, currently we are storing the recommendations for our 100 million member user base. So n = 100 million and x = 2^128 [ 16 bytes = 128 bits ] gives us a probability of close to 0. Decreasing this to say 4 bytes ( i.e. 32 bit ) gave a high probability of 1 – exp((-100*10^6 * ( 100*10^6 –1)  / (2^33)) ~ 1. But if we instead cut it by half to 8 bytes we get a very low probability of 1 – exp((-100*10^6 * (100*10^6-1) / ( 2^65)) ~ 2.0000e-04. This is probability of one collision and obviously the probability of more than one collision decreases further. Hence now in order to save the mmap-ed file size we add an overhead of a key comparison + space to save the key in the data file.
+The simple change we did was to cut down on the size of the md5(key) that we store in the index files and save collided values in the data file as a list. Optimizing the space of the index files is very important since these files are mmap-ed and take up space in the OS page cache. Then the next important question was, how many bytes do we trim down the key to? This is where the famous [birthday paradox](http://en.wikipedia.org/wiki/Birthday_problem) helped us. This theorem says that if we want to retrieve n random integers from a uniform distribution of range [1, x], the probability that atleast 2 numbers are the same is ~ <code>1 – e^(-n(n-1)/2x)</code>. Mapping this to our read-only stores scenario at LinkedIn, currently we are storing the recommendations for our 100 million member user base. So n = 100 million and x = 2^128 [ 16 bytes = 128 bits ] gives us a probability of close to 0. Decreasing this to say 4 bytes ( i.e. 32 bit ) gave a high probability of <code> 1 – exp((-100*10^6 * ( 100*10^6 –1)  / (2^33)) ~ 1 </code>. But if we instead cut it by half to 8 bytes we get a very low probability of <code> 1 – exp((-100*10^6 * (100*10^6-1) / ( 2^65)) ~ 2.0000e-04 </code>. This is probability of one collision and obviously the probability of more than one collision decreases further. In conclusion, in order to save the mmap-ed file size we added a small overhead of a key comparison + space to save the key in the data file.
 
 <h4> Rebalancing</h4>
 
 Voldemort already had a very old version of rebalancing which had some problems :
 
-* Incorrect plan generation - The first phase of rebalancing takes as its input the existing metadata and the desired future cluster metadata. It then generates a plan which consists of steps that need to be execute in order to move partitions over from one node to the other. One of the major issues ( as highlighted in Issue 288 - http://code.google.com/p/project-voldemort/issues/detail?id=288 ) was that this plan assumed that data stored on the node was not partition aware ( i.e. when storing data on a particular node we don't differentiate between partitions ). This was a valid assumption when written because initially we wanted to only support rebalancing of BDB stores. But over time the need to add rebalancing for MySQL / Read-only stores required that we fix this. 
+* Incorrect plan generation - The first phase of rebalancing takes as its input the existing metadata and the desired future cluster metadata. It then generates a plan which consists of steps that need to be execute in order to move partitions over from one node to the other. One of the major issues ( as highlighted in [Issue 288](http://code.google.com/p/project-voldemort/issues/detail?id=288) ) was that this plan assumed that data stored on the node was not partition aware ( i.e. when storing data on a particular node we don't differentiate between partitions ). This was a valid assumption when written because initially we wanted to only support rebalancing of BDB stores. But over time the need to add rebalancing for MySQL / Read-only stores required that we fix this. 
 
 * No checkpoints - Since rebalancing data transfer can be a long running processes it becomes necessary that we checkpoint periodically. 
 
@@ -107,10 +109,10 @@ For more details about rebalancing read [this](https://github.com/voldemort/vold
 <h4> NIO changes </h4>
 Over time we started facing a lot of problems with the legacy thread-per-socket blocking I/O based client + server. We have now changed our defaults to the new non-blocking implementation of both client + server which multiplexes using just a fixed number of threads. This is good from an operations perspective on the server because now we don't have to manually keep bumping up the maximum number of threads when new clients are added.  From the client's perspective we now won't need to worry about thread pool exhaustion due to slow responses from slow servers. 
 
-In terms of configuration we no more need 'max.threads' parameter on the server side. The only parameters to worry about on the client side is 'selectors' and on the server side ( 'enable.nio.connectors', 'nio.connector.selectors' and 'nio.admin.connector.selectors' )
+In terms of configuration we no more need <code>max.threads</code> parameter on the server side. The only parameters to worry about on the client side is <code>selectors</code> and on the server side ( <code>enable.nio.connectors</code>, <code>nio.connector.selectors</code> and <code>nio.admin.connector.selectors</code> )
 
 <h4> Hinted handoff</h4>
-With the new release we've added a new consistency mechanism called hinted handoff. This mechanism gets triggered during put()s and delete()s when we have successfully satisfied our quorum but have still received failures from some of the remaining N-W replicas ( replication factor - required writes ). Without hinted handoff these failed remaining replicas would become out of sync. They would then lazily sync up during read-repair. To decrease this "lazy sync-up", hinted handoff stores a "hint" about this failure on one of the live nodes. Then every N ( 'slop.frequency.ms' on server side ) ms these live nodes try to push their hints out to the nodes which were down. 
+With the new release we've added a new consistency mechanism called hinted handoff. This mechanism gets triggered during put's and delete's when we have successfully satisfied our quorum but have still received failures from some of the remaining N-W replicas ( replication factor - required writes ). Without hinted handoff these failed remaining replicas would become out of sync. They would then lazily sync up during read-repair. To decrease this "lazy sync-up", hinted handoff stores a "hint" about this failure on one of the live nodes. Then every N ( <code>slop.frequency.ms</code> on server side ) ms these live nodes try to push their hints out to the nodes which were down. 
 
 To enable hinted handoff you need to do three things
 
@@ -129,12 +131,12 @@ The current default routing algorithm is based on the original routing algorithm
 We wanted to extend this strategy to support routing in a multi-datacenter scenario. For the same we came up with a generic routing scheme called 'zone-routing'. In this strategy we cluster nodes together into 'zones'. Then while generating the preference list we add one more constraint while jumping the ring. We try to get partitions belong to a different node and zone ( depending the replication factor mentioned for a zone ). 
 
 For more information read [this](https://github.com/voldemort/voldemort/wiki/Topology-awareness-capability)
-. In summary you only need to add the <routing-strategy>, <zone-count-read>, <zone-count-write> and <zone-replication-factor> tags to your store definitions to get started. It is also important that we set the zone id of the client in order for it to make reorder the preference list to do operations on the local zone only ( This can be done by setting 'client_zone_id' parameter ).
+. In summary you only need to add the <code> routing-strategy </code>, <code> zone-count-read </code>, <code> zone-count-write </code> and <code> zone-replication-factor </code> tags to your store definitions to get started. It is also important that we set the zone id of the client in order for it to reorder the preference list to do operations on the local zone first ( This can be done by setting <code>client_zone_id</code> parameter ).
  
-<h4> Web Manager</h4>
-Every month at LinkedIn we have a day dedicated to working on any project that we like. It was during one of these one of our engineers, Matthew Hayes, came up with the idea to build a simple GUI in JRuby. The GUI has some basic functionality such as retrieving values, checking store definition, adding stores, etc. But it has been heavily tailored to suite stores which use simple string serialization. To play with it check out [this](https://github.com/voldemort/voldemort/tree/release-090/contrib/web-manager) page
+![Zone routing vs Dynamo](http://sna-projects.com/voldemort/images/consistent_vs_zone.png)
 
-Here is a snapshot of the landing page.
+<h4> Web Manager</h4>
+Every month at LinkedIn we have a day dedicated to working on any project that we like. It was during one of these one of our engineers came up with the idea to build a simple GUI in JRuby. The GUI has some basic functionality such as retrieving values, checking store definition, adding stores, etc. But it has been heavily tailored to suite stores which use simple string serialization. To play with it check out [this](https://github.com/voldemort/voldemort/tree/release-090/contrib/web-manager) page
 
 <h4> New clients</h4>
 Eventhough we've paid a lot of emphasis on our Java client ( which does client side routing ), we've seen a lot of traction from Ruby and Python developers. In the latest release we've upgraded both are Python and Ruby clients. Both of these clients depend on server side routing. The Python client supports both raw and binary JSON serialized stores. The Ruby client currently only supports "string" serialized stores. Adding support for clients in other languages is very easy and we have a documentation [here](https://github.com/voldemort/voldemort/wiki/Writing-own-client-for-Voldemort) talking about the protocol implementation. 
@@ -147,6 +149,6 @@ One of most frequent questions we get from users is what is the best way to crea
 * How many partitions per node?
 * How to map the partitions to a node? 
 
-For both the questions its very tough to say that we have the correct metadata unless we have a metric to measure success. The basic thumbrule for the first question is that we should keep more partitions than the number of nodes. This gives us some buffer space to move the partition ownership to new nodes in the future. But for the mapping part we tend to rely on randomness to give us the best answer. To measure success of your metadata we've created a tool which calculates the skewness of your data. The metric calculated is standard deviation from the fair distribution ( 1 / [ number of nodes ] ). This is calculated by running through a set of random keys and calculating hits for every nodes. A value close to zero means we have a fair distribution. 
+For both the questions its very tough to say that we have the correct metadata unless we have a metric to measure success. The basic thumb rule for the first question is that we should keep more partitions than the number of nodes. This gives us some buffer space to move the partition ownership to new nodes in the future. But for the mapping part we tend to rely on randomness to give us the best answer. To measure success of your metadata we've created a tool which calculates the skewness of your data. The metric calculated is standard deviation from the fair distribution ( 1 / [ number of nodes ] ). This is calculated by running through a set of random keys and calculating hits for every nodes. A value close to zero means we have a fair distribution. 
 
 To run this tool use <code> ./bin/run-class.sh voldemort.utils.KeyDistributionGenerator </code>
