@@ -16,5 +16,5 @@ Applications and organizations using Voldemort include :
 * [[ eBay Inc| http://www.ebay.com ]]
      * Read-only stores for distributed lookups
 * [[ Admob | www.admob.com/ ]]
-* [[ Medallia | www.medallia.com ]]
+* [[ Medallia | http://www.medallia.com ]]
      * http://blog.medallia.com/2010/05/choosing_a_keyvalue_storage_sy.html
