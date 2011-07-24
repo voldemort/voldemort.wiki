@@ -16,7 +16,7 @@ Applications and organizations using Voldemort include :
 * [[ eBay Inc| http://www.ebay.com ]]
      * Read-only stores for distributed lookups
 * [[ Admob | www.admob.com/ ]]
-* [[ eHarmony | www.eHarmony.com ]]
+* [[ eHarmony | http://www.eHarmony.com ]]
      * Various high volume read/write stores, read only EC2 stores, etc.
 * [[ Medallia | http://www.medallia.com ]]
      * http://blog.medallia.com/2010/05/choosing_a_keyvalue_storage_sy.html
