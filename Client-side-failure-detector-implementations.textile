@@ -125,7 +125,7 @@ In addition to the common configuration, the ThresholdFailureDetector supports t
 * failuredetector_catastrophic_error_types: List of fully-qualified class names of exception types to be considered as catastrophic
 * failuredetector_request_length_threshold: Maximum length of time a request (get, put, delete, etc.) can take before being considered as an "error"; these will not necessarily mark the node as unavailable immediately, however. They will simply contribute as an error in the "success ratio"
 
-h3. Configuration used in LinkedIn production for ThresholdFailureDetector
+h3. Configuration used at LinkedIn production for ThresholdFailureDetector
 
 failuredetector_threshold_countminimum = 30
 failuredetector_threshold_interval = 300000
