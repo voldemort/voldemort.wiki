@@ -4,6 +4,9 @@ Voldemort has changed a lot since its last release around a year back. I've trie
 A lot has changed for read-only stores over the past one year. In general our aim has been to (a) improve the experience of pushing / swapping stores (b) make rebalancing of read-only stores better. 
 
 <h3>Directory structure change</h3>
+
+[_NB_- The format change does effect *read-write* stores]
+
 The first most important change we made to the read-only stores is the directory structure to store the static files. The old format was as follows : 
     
     my_store/
