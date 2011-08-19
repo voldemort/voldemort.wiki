@@ -5,7 +5,7 @@ A lot has changed for read-only stores over the past one year. In general our ai
 
 <h3>Directory structure change</h3>
 
-[_NB_- The format change does effect *read-write* stores]
+[_NB_- The format change does not effect *read-write* stores, and only applies to *read-only* ones]
 
 The first most important change we made to the read-only stores is the directory structure to store the static files. The old format was as follows : 
     
