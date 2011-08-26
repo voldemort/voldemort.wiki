@@ -16,6 +16,8 @@ Applications and organizations using Voldemort include :
 * [[ eBay Inc| http://www.ebay.com ]]
      * Read-only stores for distributed lookups
 * [[ Admob | www.admob.com/ ]]
+* [[ AppScale | http://appscale.cs.ucsb.edu ]]
+     * Back end for Google App Engine applications
 * [[ eHarmony | http://www.eHarmony.com ]]
      * Various high volume read/write stores, read only EC2 stores, etc.
 * [[ Medallia | http://www.medallia.com ]]
