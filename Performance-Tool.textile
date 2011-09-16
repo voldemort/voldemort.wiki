@@ -10,13 +10,13 @@ h3. Local Mode
 
 Let us start by explaining options available for the local mode only
 <pre><code>
-Option               Description
-------               -----------
---storage-engine     The storage engine which we would like to benchmark 
-                     ( mysql, bdb, memory ).
---keyType            The serialization format of the key (string, json-int, json-string, 
-                     identity). We generate arbitrary keys during the warm-up and 
-                     benchmark phase.
+Option                            Description
+------                            -----------
+--storage-configuration-class     The class of the storage engine configuration to use.
+                                  [e.g. voldemort.store.bdb.BdbStorageConfiguration]
+--keyType                         The serialization format of the key (string, json-int, json-string, 
+                                  identity). We generate arbitrary keys during the warm-up and 
+                                  benchmark phase.
 
 </code></pre>
 
