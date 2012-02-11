@@ -22,3 +22,7 @@ Applications and organizations using Voldemort include :
      * Various high volume read/write stores, read only EC2 stores, etc.
 * [[ Medallia | http://www.medallia.com ]]
      * http://blog.medallia.com/2010/05/choosing_a_keyvalue_storage_sy.html
+* [[ EZC Group S.A. 's YobiDrive | http://www.yobidrive.com ]]
+     * YobiDrive: Collaborative E-Safe with transparent key management, selective synchronization and versioned publishing
+     * YobiFS: Cloud file system with built in E-Safe PKI features and configurable publishing workflows
+
