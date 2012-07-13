@@ -23,6 +23,6 @@ Applications and organizations using Voldemort include :
 * [[ Medallia | http://www.medallia.com ]]
      * http://blog.medallia.com/2010/05/choosing_a_keyvalue_storage_sy.html
 * [[ YobiDrive | http://www.yobidrive.com ]]
-     * YobiDrive Y3: E-Safe grade cloud storage with built filesystem and collaborative features. Voldemort is used with a custom KV storage, no server-side transforms nor local range queries, and elactic BTrees (also encrypted) implemented on top of the ring. Y3 is an integrated service for building professional collaborative and safe (datacenter transparent) file and data sharing apps in weeks without the need of any other database nor service.
+     * YobiDrive Y3: E-Safe grade cloud storage with built-in filesystem and collaborative features. Voldemort is used with a custom KV storage, no server-side transforms nor local range queries, and elastic BTrees (also encrypted) implemented on top of the ring. Y3 is an integrated service for building professional collaborative and safe (datacenter transparent) file and data sharing apps in weeks without the need of any other database nor service.
      * YobiDrive: FREE Collaborative E-Safe with transparent key management, selective synchronization and versioned publishing (YobiDrive is the demo APP for the Y3 service).
 
