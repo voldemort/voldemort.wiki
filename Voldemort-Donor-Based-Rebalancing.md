@@ -8,6 +8,7 @@ We ran the Donor Based Rebalancing on one of our clusters to go from 8 to 12 nod
 
 Noted that the above performance number is based on the BDB Storage Engine.
 
+Command to start Donor Based rebalancing:
 {code}
- abc = efg
+  bin/voldemort-rebalance.sh --current-cluster [initial cluster.xml file] --current-stores [store.xml file] --target-cluster [final cluster.xml file] --batch 100 --parallelism 10 --stealer-based false --output-dir [location for intermittent cluster.xml files during rebalancing]
 {code}
