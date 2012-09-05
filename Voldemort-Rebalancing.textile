@@ -147,12 +147,8 @@ Following are some of the configurations that will help you on the server side
 | max.parallel.stores.rebalancing	| 3 |	Stores to rebalance in parallel |
 | rebalancing.optimization	| true	| Some times we have data stored without being partition aware ( Example : BDB ). In this scenario we can run an optimization phase which ignores copying data over if a replica already exists  |
  
-h2. What is left to make this process better?
+h2. Improvements
 
-a) Execute tasks should be smarter and choose tasks to execute so as to avoid two disk sweeps happening on the same node.
+"Donor Based Rebalancing":https://github.com/voldemort/voldemort/wiki/Voldemort-Donor-Based-Rebalancing
 
-b) Fix deletes! - Make it run at the end instead of in the middle [ Even though I'll never run this in production ]
-
-c) Logging - Currently we propagate the message at the lowest level all the way to the top. Instead we should try to make a better progress bar ( "Number of stores completed - 5 / 10" ) and push that upwards.
-
-d) Currently the stealer node goes into REBALANCING_MASTER state and doesn't allow any disk sweeps ( like slop pusher job, etc ) from not taking place. But what about the poor donor node?
+Post rebalancing cleanup
