@@ -7,3 +7,7 @@ In the case of a Stealer node failure, the scan processes on all Donor nodes wil
 We ran the Donor Based Rebalancing on one of our clusters to go from 8 to 12 nodes. With the combination of the new rebalacing algorithm and the use of SSD on voldemort servers, the overall expansion time was reduced from 500+ hours (last year) to less than 30 hours. While the total amount of data moved as part of this rebalancing was about 3 times more than that during last year’s rebalancing, the rebalancing process was 15+ times faster.
 
 Noted that the above performance number is based on the BDB Storage Engine.
+
+{code}
+ abc = efg
+{code}
