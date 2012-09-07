@@ -18,3 +18,18 @@ Command to start Donor Based rebalancing:
 "_--batch_" controls the number of partitions moved in each step of the rebalancing process. In the Donor Based rebalancing, it is highly recommended to move all partitions out of a Donor node in one step (to minimize the amount of disk scans). Therefore, the value specified for this option shall be greater than the total number of partitions to be moved off any Donor node. (The value can be bigger than the total amount of partitions to be moved.)
 
 "_--parallelism_" controls the number of Donor nodes allowed to work in parallel. It shall be set to the number of new nodes.
+
+
+## Repair Job
+Command to start the Repair Job post rebalancing:
+
+The Rebalance operation has a built in functionality to delete the migrated data. However, a more conservative approach is to retain the data until the process is complete and we have verified that everything works fine. In this case, a 'Repair Job' tool is required to do the cleanup. This tool can be invoked like so
+
+`bin/voldemort-admin-tool.sh --repair-job --url tcp://[cluster-url]:[port] --node [NODE ID]`
+
+This will kick off an Asynchronous job on the server indicated by that NODE ID. A NODE ID of -1 will start the repair job on all the nodes in the cluster The steps involved in the cleanup are as follows:
+* Acquire a scan permit (since repair job also involves a scan of the underlying database)
+* For each store specified in stores.xml, iterate through all the entries.
+* For each such entry compute if this entry should belong on this node. If no, then simply delete it using the StorageEngine API.
+
+Just like the rebalance operation, it gives periodic updates of the number of keys deleted thus far. 
