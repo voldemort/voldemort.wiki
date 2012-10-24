@@ -12,6 +12,47 @@ If no storeDef exists on the cluster that matches push.store.name, then add your
 5.  Build the Voldemort store in Hadoop
 6.  Push the Voldemort store to push.cluster
 
+Pushing JSON Data 
+-----------------------------------------------------------------------------------------------------------
+type=java
+job.class=voldemort.store.readonly.mr.azkaban.VoldemortBuildAndPushJob
+hadoop.job.ugi=anagpal,hadoop
+build.input.path=/tmp/new_op
+build.output.dir=/tmp/build_output/
+push.store.name=anagpal-test-old
+push.cluster=tcp://localhost:6666
+push.store.description="test store"
+push.store.owners=myemail@myworkplace.com
+build.replication.factor=1
+-----------------------------------------------------------------------------------------------------------
+
+Pushing AVRO Data 
+-----------------------------------------------------------------------------------------------------------
+type=java
+job.class=voldemort.store.readonly.mr.azkaban.VoldemortBuildAndPushJob
+build.input.path=/user/anagpal/avro-data
+build.output.dir=/tmp
+push.cluster=tcp://localhost:6666
+azkaban.should.proxy=true
+user.to.proxy= anagpal
+build.replication.factor= 1
+build.type.avro=true
+build.output.dir=/tmp/
+avro.key.field=memberId
+avro.value.field=localizedFirstNames
+push.store.name=test-avro-store
+push.store.description="Testing avro build and push"
+push.store.owners= myemail@myworkplace.com
+build.input.path=/user/anagpal/avro-data
+build.output.dir=/tmp
+-----------------------------------------------------------------------------------------------------------
+Notice the following properties:
+
+1) build.type.avro=true This specifies that input data is Avro
+
+2) avro.key.field=memberId This specifies the field to be used as the key
+
+3) avro.value.field=localizedFirstNames This specifies the field to be used as the value
 
 
 
