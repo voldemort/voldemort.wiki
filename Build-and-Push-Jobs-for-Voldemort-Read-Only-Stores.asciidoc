@@ -16,20 +16,22 @@ Properties description
 The properties listed in the job above are required, but there are additional properties that you may specify:
 
 -----------------------------------------------------------------------------------------------------------
-Property	 |        Required  |                Description
+Property	       |        Required    |                Description
+
+push.store.name	       |         Y	    | The name of the store that the job will try to push.
+push.cluster	       |         Y	    | The cluster URI to push to. For example, tcp://localhost:6666.
+build.input.path       |	 Y	    | The Hadoop data that you wish to push. 
+                                            | This data must be in Avro/JsonsequenceFile format 
+build.output.dir       |         Y	    | The Hadoop directory where the Voldemort store will be stored                 
+push.store.owners      |	 Y	    | The owner email ID.
+push.store.description | 	 Y	    | The service name that uses this store and usage in brief.
 -----------------------------------------------------------------------------------------------------------
-push.store.name	 |         Y	    |    The name of the store that the job will try to push.
+
+
 -----------------------------------------------------------------------------------------------------------
-push.cluster	 |         Y	    | The cluster URI to push to. For example, tcp://localhost:6666.
+
 -----------------------------------------------------------------------------------------------------------
-build.input.path |	 Y	    |The Hadoop data that you wish to push. 
-                                    | This data must be in Avro/JsonsequenceFile format 
------------------------------------------------------------------------------------------------------------
-build.output.dir |       Y	    | The Hadoop directory where the Voldemort store will be stored put.
------------------------------------------------------------------------------------------------------------
-push.store.owners|	 Y	    |   The owner email ID.
------------------------------------------------------------------------------------------------------------
-push.store.description| 	 Y	 | The service name that uses this store and usage in brief.
+
 type	 Y	 See Azkaban Documentation
 push.protocol.hdfs.override	 N	 Forces use of hdfs protocol (from batch-common-1.3 onwards). Default value = false. 
 build.temp.dir	 N	 The Hadoop directory where temporary data should be stored. Temp data is generated when the Voldemort store is built on HDFS.
