@@ -12,42 +12,41 @@ If no storeDef exists on the cluster that matches push.store.name, then add your
 5.  Build the Voldemort store in Hadoop
 6.  Push the Voldemort store to push.cluster
 
+
+
+
+
+
 Properties description
 The properties listed in the job above are required, but there are additional properties that you may specify:
 
 -----------------------------------------------------------------------------------------------------------
-Property	       |        Required    |                Description
+Property	         |        Required    |               Description
 
-push.store.name	       |         Y	    | The name of the store that the job will try to push.
-push.cluster	       |         Y	    | The cluster URI to push to. For example, tcp://localhost:6666.
-build.input.path       |	 Y	    | The Hadoop data that you wish to push. 
-                                            | This data must be in Avro/JsonsequenceFile format 
-build.output.dir       |         Y	    | The Hadoop directory where the Voldemort store will be stored                 
-push.store.owners      |	 Y	    | The owner email ID.
-push.store.description | 	 Y	    | The service name that uses this store and usage in brief.
+push.store.name	         |         Y	    | The name of the store that the job will try to push.
+push.cluster	         |         Y	    | The cluster URI to push to. For example, tcp://localhost:6666.
+build.input.path         |	   Y	    | The Hadoop data that you wish to push. 
+                         |                  | This data must be in Avro/JsonsequenceFile format 
+build.output.dir         |         Y	    | The Hadoop directory where the Voldemort store will be stored                 
+push.store.owners        |	   Y	    | The owner email ID.
+push.store.description   | 	   Y	    | The service name that uses this store and usage in brief.
+type	                 |         Y        |  java for our use case
+num.chunks	         |         N	    |  Number of chunks per partition.
+build.replication.factor |	   N	    |The replication factor you want this store to have.
+build.compress.value	 |         N	    |If present, compresses each value using gzip
+build.temp.dir	         |         N	    |The Hadoop directory where temporary data should be stored.
+                         |                  |Temp data is generated when the store is built on HDFS.
+build.chunk.size	 |         N	    | The individual chunk size (advisory). 
+
 -----------------------------------------------------------------------------------------------------------
 
 
------------------------------------------------------------------------------------------------------------
 
------------------------------------------------------------------------------------------------------------
 
-type	 Y	 See Azkaban Documentation
-push.protocol.hdfs.override	 N	 Forces use of hdfs protocol (from batch-common-1.3 onwards). Default value = false. 
-build.temp.dir	 N	 The Hadoop directory where temporary data should be stored. Temp data is generated when the Voldemort store is built on HDFS.
-build.replication.factor	 N	 The replication factor you want this store to have.
-build.compress.value	 N	 If present, compresses each value using gzip
-build.required.reads	 N	 Specifies required reads count.
-build.required.writes	 N	 Specifies required writes count.
-build.preferred.reads	 N	 Specifies preferred reads count.
-build.preferred.writes	 N	 Specifies preerred writes count.
-key.selection	 N	 If specified, and the key is a map, will use only the specified column as the key.
-value.selection	 N	 If specified, and the VALUE is a map, will use only the specified column as the value.
-num.chunks	 N	 Number of chunks per partition.
-build.chunk.size	 N	 The individual chunk size (advisory).
-build.output.keep	 N	 Whether to keep the output store file (default is true)  (doesn't seem to do what you think it would, the store remains either way)
-push.http.timeout.seconds	 N	 How long to wait before timing out on a Voldemort swap.
-push.swap.servlet.path	 N	 See Voldemort documentation. For staging and production, this should be changed to: data-platform-storage/read-only/mgmt
-push.node	 N	 The node to connect to when asking for store definitions. The default is node 0.
-build	 N	 A boolean setting to toggle building a Voldemort store. If false, the verification and push steps will be run, but the store must already be built.
-push	 N	 A boolean setting to toggle building a Voldemort store. If false, the verification and build steps will be run, but the store will not be pushed.
+
+
+
+
+
+
+
