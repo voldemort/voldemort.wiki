@@ -15,6 +15,8 @@ Applications and organizations using Voldemort include :
      * Read-only stores - Publication Statistics, Article Catalogue Indexes, Tag Trending Data, much more..
 * [[ eBay Inc| http://www.ebay.com ]]
      * Read-only stores for distributed lookups
+* [[ PromptCloud| http://promptcloud.com ]]
+     * To store parts of the processed records from (near) realtime crawls.
 * [[ Admob | www.admob.com/ ]]
 * [[ AppScale | http://appscale.cs.ucsb.edu ]]
      * Back end for Google App Engine applications
@@ -24,4 +26,3 @@ Applications and organizations using Voldemort include :
      * http://blog.medallia.com/2010/05/choosing_a_keyvalue_storage_sy.html
 * [[ YobiDrive | http://www.yobidrive.com ]]
      * YobiDrive Y3: E-Safe grade cloud storage with built-in filesystem and collaborative features. Voldemort is used with a custom KV storage, no server-side transforms nor local range queries, and elastic BTrees (also encrypted) implemented on top of the ring. Y3 is an integrated service for building professional collaborative and safe (datacenter transparent) file and data sharing apps in weeks without the need of any other database nor service. YobiDrive is a free Collaborative E-Safe with transparent key management, selective synchronization and versioned publishing, and serves as a demo APP for the Y3 service.
-
