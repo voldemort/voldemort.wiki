@@ -23,19 +23,19 @@ The different layers of the thick client are broken down into two key pieces:
 
 The Thin client is intended to be a RESTful library that can be incorporated in any given application that wants to use Voldemort. Currently, we're targeting a thin Java client only. But the beauty of this segregation is that, building a RESTful client in any other language becomes very easy. The different layers in this component are:
 
-i) Monitoring: For measuring the different metrics over time (eg: JMX Mbeans)
-ii) Inconsistency Resolver: The default (timestamp based) or user defined resolution mechanism
-iii) Serialization / De-serialization : To send / receive data on the wire
-iv) Compression / de-compression
-v) HTTP client: To handle the request to and the response from the coordinator (HTTP based).
+1. Monitoring: For measuring the different metrics over time (eg: JMX Mbeans)
+2. Inconsistency Resolver: The default (timestamp based) or user defined resolution mechanism
+3. Serialization / De-serialization : To send / receive data on the wire
+4. Compression / de-compression
+5. HTTP client: To handle the request to and the response from the coordinator (HTTP based).
 
 **2) Coordinator:**
 
 The coordinator is a logical entity which accepts Voldemort requests and handles the main routing logic. It may be deployed as a set of machines in front of the cluster, or part of each storage node. The coordinators are symmetric - in the sense each coordinator can accept a request from any client intended for any store. The different layers in this component are:
 
-i) HTTP handler: To handle requests from and response to the thin client
-ii) Stat tracking store: Similar to the monitoring layer
-iii) Routed store: To handle the actual Voldemort routing
+1. HTTP handler: To handle requests from and response to the thin client
+2. Stat tracking store: Similar to the monitoring layer
+3. Routed store: To handle the actual Voldemort routing
 
 Essentially the Coordinator maintains a set of thick clients for different stores owned by this cluster. After receiving a HTTP request, it determines the target store name and hands off that request to the corresponding thick client. 
 
