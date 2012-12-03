@@ -1,5 +1,7 @@
 ### Why Thin Client ?
 
+The current (thick) client used in the client side routing mode in Voldemort has a number of issues:
+
 * The cluster topology and store metadata has to be synchronized on the client side. This makes bootstrapping (a process by which the client obtains this metadata from a random server node) an expensive operation. In addition, it introduces the additional burden of fetching the latest changes or bouncing the client when such an event occurs.
 * Complicated connection management which seems to have operational and performance implications.
 * Existing client handles all the replication (including cross zone) which is inefficient.
