@@ -1,4 +1,4 @@
-# Why Thin Client ?
+Why Thin Client ?
 
 * The cluster topology and store metadata has to be synchronized on the client side. This makes bootstrapping (a process by which the client obtains this metadata from a random server node) an expensive operation. In addition, it introduces the additional burden of fetching the latest changes or bouncing the client when such an event occurs.
 * Complicated connection management which seems to have operational and performance implications.
