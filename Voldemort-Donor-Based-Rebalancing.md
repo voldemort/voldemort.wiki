@@ -13,7 +13,11 @@ Noted that the above performance number is based on the BDB Storage Engine.
 ## Operation
 Command to start Donor Based rebalancing:
 
-`bin/voldemort-rebalance.sh --current-cluster [initial cluster.xml file] --current-stores [store.xml file] --target-cluster [final cluster.xml file] --batch 100 --parallelism 10 --stealer-based false --output-dir [location for intermittent cluster.xml files during rebalancing]`
+```
+bin/voldemort-rebalance.sh --current-cluster [initial cluster.xml file] --current-stores [store.xml file]
+--target-cluster [final cluster.xml file] --batch 100 --parallelism 10 --stealer-based false
+--output-dir [location for intermittent cluster.xml files during rebalancing]
+```
 
 "_--batch_" controls the number of partitions moved in each step of the rebalancing process. In the Donor Based rebalancing, it is highly recommended to move all partitions out of a Donor node in one step (to minimize the amount of disk scans). Therefore, the value specified for this option shall be greater than the total number of partitions to be moved off any Donor node. (The value can be bigger than the total amount of partitions to be moved.)
 
