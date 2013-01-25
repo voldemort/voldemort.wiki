@@ -55,3 +55,6 @@ This is an easier problem to solve. The requests from different clients should i
 The challenge here is that the available set of coordinators might keep changing. We might add more coordinators (to the original set) in the future to handle the increase traffic (related to cluster expansion as well). The thin clients should be able to detect such changes transparently - without the application knowing about this. 
 
 At LinkedIn, there is a proprietary solution that resolves the above Open Issue. Unfortunately, the proprietary solution is not open sourced (yet). We will keep this thread updated. In the meantime, the general assumption is that the load balancers would need to be re-initialized in case of a change in the coordinator membership.
+
+## Voldemort REST API documentation:
+[Voldemort-rest-api.pdf](https://github.com/voldemort/voldemort/raw/gh-pages/pdfs/voldemort-rest-api.pdf)
