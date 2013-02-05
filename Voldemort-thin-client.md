@@ -56,5 +56,66 @@ The challenge here is that the available set of coordinators might keep changing
 
 At LinkedIn, there is a proprietary solution that resolves the above Open Issue. Unfortunately, the proprietary solution is not open sourced (yet). We will keep this thread updated. In the meantime, the general assumption is that the load balancers would need to be re-initialized in case of a change in the coordinator membership.
 
+## Architectural Overview
+![Thin client high level overview](https://raw.github.com/voldemort/voldemort/gh-pages/images/thin-client-high-level-arch.jpg)
+
+## Coordinator Design
+![Voldemort Coordinator design](https://raw.github.com/voldemort/voldemort/gh-pages/images/vold-coordinator.png)
+
+The coordinator has the following components:
+
+### Fat client pool
+The coordinator needs to manager one fat client per store for satisfying the request. Here are the general design guidelines:
+
+* One fat client per factory per store with the compression and serialization layers turned off: This gives us isolation in the connection pool, selector threads and failure detector characteristics.
+* We should go with Default store client (and not ZenStoreClient): We do not need auto-bootstrapper per fat client (very expensive)
+* The Fat client needs to be modified in order to accept a (routing) timeout value per request: This is necessary since its very expensive to configure this separately per factory (per store) in a static manner.
+* The Fat client bootstrap call also needs to be modified to (also) accept a specific cluster.xml and stores.xml (This is useful during auto-bootstrap).
+* We need another fat client per factory per store with the inconsistency resolver turned off (in addition to compression and serialization layers) for the REST requests with the X-VOLD-Inconsistency-Resolver header specifying a custom application specific resolver. The result from this fat client will thus have all the versions of that particular key and will be returned back to the thin client (and hence to the application) for the custom resolution.
+
+### Asynchronous Metadata Manager thread
+Initially this thread was started as part of the ZenStoreClient. However, running this thread in each fat client is 
+a) Wasteful 
+b) Unnecessary since they're all monitoring the same cluster.xml and stores.xml.
+
+We need a separate thread in a coordinator:
+
+* Keep checking for updates to cluster.xml: In case of a change, re-bootstrap all the fat clients and provide this cluster.xml in (lightweight bootstrap).
+* Similarly, keep checking for updates in stores.xml: Only for the stores with avro-generic-versioned
+This will internally use the new System store client functionality to retrieve the metadata versions.
+
+### Management API
+We need additional functionality:
+
+* Creating a new factory and a fat client on the fly (for instance in case a new store is created).
+* Bouncing a particular fat client: Possibly for static config change or other reasons.
+* View the current cluster.xml and stores.xml (and any other state / config).
+
+### Metadata
+The coordinator needs to handle the following pieces of metadata
+
+**i) Stores.xml and cluster.xml**
+
+When the coordinator is started, it needs to bootstrap i.e. fetch the stores.xml and cluster.xml from the bootstrap URL specified in the Coordinator config.
+
+**ii) Fat client config**
+
+Different stores have different workloads and need store specific tuning on the fat client side with respect to
+
+* Connection Pool
+* Failure Detector sensitivity (for an ideal FD)
+* Bootstrap URL (although this will be the same for all fat clients)
+* Socket Buffer size (Not very obvious how this will be used though).
+
+**iii) Coordinator config**
+
+The coordinator itself has some configurable properties
+
+* Bootstrap URL (Same as that of fat clients)
+* Number of threads (for handling the REST requests)
+* Netty config
+* Async metadata checker properties (frequency)
+
+
 ## Voldemort REST API documentation:
 [Voldemort-rest-api.pdf](https://github.com/voldemort/voldemort/raw/gh-pages/pdfs/voldemort-rest-api.pdf)
