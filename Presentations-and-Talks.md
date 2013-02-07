@@ -1,3 +1,4 @@
+* [[WBDB 2012 San Jose, CA | http://www.slideshare.net/vinothchandar/voldemort-on-solid-state-drives]]
 * [[ArchSummit 2012 (Shenzhen, China) |]] 
 * [[HUG UK February 2011, Read-only datastores | http://lanyrd.com/2011/huguk-february/scmzk/]]
 * [[Hadoop Summit 2010 | http://www.slideshare.net/ydn/6-data-applicationlinkedinhadoopsummmit2010]]
