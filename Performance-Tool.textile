@@ -27,11 +27,13 @@ The following commands allow us to run our tests against an existing store on a 
 Option               Description
 ------               -----------
 --url                The Voldemort server url (Example : tcp://hogwards.edu:6666)
---store-name         The name of the store (Duh!)
+--store-name         The name of the store (Duh!).
 --handshake          Performs some basic tests against the store to check if it is 
                      running and we have the correct key/value serialization format.
 
 </code></pre>
+
+(Warning: the performance tool currently requires "string"-serialized values, unless the --plugin switch is used.  Also, --handshake is not supported by 0.96.)
 
 h3. Others
 
