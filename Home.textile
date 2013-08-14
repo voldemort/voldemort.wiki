@@ -9,7 +9,6 @@ Welcome to the Voldemort wiki page. More details about the project can be found 
 ** "Hinted handoff":https://github.com/voldemort/voldemort/wiki/Hinted-Handoff
 ** "Topology aware routing":https://github.com/voldemort/voldemort/wiki/Topology-awareness-capability
 ** "New state machine based routing layer - Pipeline routed store":https://github.com/voldemort/voldemort/wiki/RoutedStore-redesign
-** "Rebalancing":https://github.com/voldemort/voldemort/wiki/Voldemort-Rebalancing
 ** "Server side transforms":https://github.com/voldemort/voldemort/wiki/Server-side-transforms-in-Voldemort
 ** "Failure detector":https://github.com/voldemort/voldemort/wiki/Client-side-failure-detector-implementations
 ** "Voldemort admin tool":https://github.com/voldemort/voldemort/wiki/Voldemort-Admin-tool
