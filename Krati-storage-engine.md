@@ -6,4 +6,4 @@ We have added experimental support for Krati as a storage engine. In order to ex
 
 `$ ./bin/voldemort-server.sh contrib/krati/config/single_node_cluster/ `
 
-For more details about Krati check out this [[http://sna-projects.com/krati]]
+For more details about Krati check out this [[https://github.com/jingwei/krati]]
