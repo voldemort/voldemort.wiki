@@ -1,5 +1,30 @@
 This is a list of fun project ideas that no one is currently working on.
 
+<h3>Operational Interface</h3>
+
+One of the primary problems for a practical distributed system is knowing the state of the system. Voldemort has a rudimentary GUI that provides basic information. This project would be to make a first rate management GUI and corresponding control functionality to be able to know the performance and availability of each node in the system as well as perform more intense operations like starting / stopping nodes, restoring from replication, rebalancing, etc.
+
+<h3>Scala Voldemort Shell</h3>
+
+Voldemort comes with a very simple text shell. A better way to build such a thing is to fully integrate a language with an interpreter and provide a set of predefined administrative commands as functions in the shell. Scala has a flexible syntax and integrates easily with Java so it would be a good choice for such a shell.
+
+<h3>Support for RocksDB storage engine</h3>
+
+Since Voldemort supports a pluggable storage engine interface. For example, we have a "Krati":http://sna-projects.com/krati based storage engine in contrib. Though we have dramatically improved performance of the BDB-JE storage engine, we definitely want to try out other databases (since there is not one database that works for all workloads). The first phase of this project would require building JNA / JNI bindings for the storage engine followed by the integration with Voldemort. 
+Contributions to https://github.com/vinothchandar/rocksdb-jna would be good way to start. There is also https://github.com/ankgup87/rocksdbjni
+
+<h3> New Language Bindings </h3>
+
+Given Voldemort now has a Coordinator service, that exposes a REST endpoint for Voldemort operations, now is the time to get cracking on client for different languages/frameworks such as Ruby,Node.js,PHP,Python
+
+<h3> Memcache protocol support </h3>
+
+An easy project would be to provide the same API as Memcache. 
+
+<h3> Maven support </h3>
+
+We want to add the ability to push jars in a central Maven repository. There has been active discussions around this on the forums. So please get some context from there, before diving in.
+
 <h3>Publish/Subscribe API</h3>
 
 Storage systems have become much more specialized in recent years with each system providing expertise in certain areas--Hadoop and proprietary data warehouses provide batch processing capabilities, Search indexes provide support for complex ranked text queries, and a variety of distributed databases have sprung up. Voldemort is a specialized key-value system, but the same data stored in Voldemort may need to be indexed by search, churned over in Hadoop, or otherwise processed by another system. Each of these systems needs the ability to subscribe to the changes happening in Voldemort and get a stream of such changes that they can process in their own specialized way.
@@ -9,37 +34,3 @@ Indeed even Voldemort nodes could subscribe to one another as a quick catch-up m
 Amazon has implemented this functionality as a "Merkle tree" data structure in their Dynamo system which allows nodes to compare their contents quickly and catch up to differences they have missed, but this is not the only approach. It could be a simple secondary index that implements a node-specific logical counter that tracks modification number for each key.
 
 The api that would be provided would be something like getAllChangesSince(int changeNumber), and this api would provide the latest change for each key.
-
-<h3>Operational Interface</h3>
-
-One of the primary problems for a practical distributed system is knowing the state of the system. Voldemort has a rudimentary GUI that provides basic information. This project would be to make a first rate management GUI and corresponding control functionality to be able to know the performance and availability of each node in the system as well as perform more intense operations like starting / stopping nodes, restoring from replication, rebalancing, etc.
-
-<h3>Scala Voldemort Shell</h3>
-
-Voldemort comes with a very simple text shell. A better way to build such a thing is to fully integrate a language with an interpreter and provide a set of predefined administrative commands as functions in the shell. Scala has a flexible syntax and integrates easily with Java so it would be a good choice for such a shell.
-
-<h3>Support for LevelDB storage engine</h3>
-
-Since Voldemort supports a pluggable storage engine interface, we definitely want to try out other solutions. For example, we have a "Krati":http://sna-projects.com/krati based storage engine in contrib. Another storage engine which is picking up a momentum is Google's "LevelDB":http://code.google.com/p/leveldb/ . The first phase of this project would require building JNA / JNI bindings for the storage engine followed by the integration with Voldemort. 
-
-<h3> REST based API </h3>
-
-Besides the existing Ruby / Python clients having a REST based API would increase adoption amongst the web community. A good v1 could derive ideas from existing well know systems like "Riak":http://wiki.basho.com/HTTP-API.html
-
-<h3> Memcache protocol support </h3>
-
-An easy project would be to provide the same API as Memcache. 
-
-<h3> Duplex request support </h3>
-
-Preliminary work has been done to support duplexing the our socket requests. This would minimize the impact of network latency across data-centers. Some initial thoughts can be found "here":http://github.com/kirktrue/voldemort/wiki/Duplex-Request-Response-Communication
-
-<h3> Maven support </h3>
-
-We want to add the ability to push jars in a central Maven repository.
-
-<h3> Better configuration system </h3>
-
-The XML files can get really out of control once the cluster size increases. Migrating from XML to YAML would alleviate this problem a bit.
-
-In the long term we would like to come up with a better configuration system ( Explore Zookeeper? )
