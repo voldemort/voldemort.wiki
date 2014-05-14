@@ -1,3 +1,4 @@
+* [[Rebuilding Voldemort, LinkedIn Tech Talk, Oct 2013 | http://www.slideshare.net/vinothchandar/voldemort-prototype-to-production-nectar-edits]]
 * [[WBDB 2012 San Jose, CA | http://www.slideshare.net/vinothchandar/voldemort-on-solid-state-drives]]
 * [[ArchSummit 2012 (Shenzhen, China) |]] 
 * [[HUG UK February 2011, Read-only datastores | http://lanyrd.com/2011/huguk-february/scmzk/]]
