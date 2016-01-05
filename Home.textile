@@ -1,3 +1,5 @@
+** This page is not updated anymore and very old.
+
 Welcome to the Voldemort wiki page. More details about the project can be found below
 
 * "Project Home":http://project-voldemort.com
