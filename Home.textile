@@ -1,4 +1,5 @@
-** This page is not updated anymore and very old.
+** This page is not updated for a long time, Please follow the link for latest developments
+https://engineering.linkedin.com/blog/search?q=voldemort
 
 Welcome to the Voldemort wiki page. More details about the project can be found below
 
