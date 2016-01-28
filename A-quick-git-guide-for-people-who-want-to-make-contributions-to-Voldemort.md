@@ -4,21 +4,24 @@ Voldemort is an open source distributed database based on Amazon Dynamo. As we k
 
 If this is the first time, clone your forked repo into the local machine.
 
-`git clone git@github.com:[your_github_account]/voldemort.git`
-
-`cd voldemort`
+```
+git clone git@github.com:[your_github_account]/voldemort.git
+cd voldemort
+```
 
 Then, add the main Voldemort repo as a remote node in your local git setting.
 
-`git remote add voldemort git@github.com:voldemort/voldemort.git`
-
-`git remote -v`
+```
+git remote add voldemort git@github.com:voldemort/voldemort.git
+git remote -v
+```
 
 Make sure your code is up-to-dated every time before you start to work. 
 
-`git checkout master`
-
-`git pull --rebase voldemort master`
+```
+git checkout master
+git pull --rebase voldemort master
+```
 
 For most of the cases, we advise you also to make a new branch before you start working. This helps keep your master from being dirty. Here we create a new bug-fix-branch. Ideally, please try to choose a relevant branch name.
 
@@ -26,11 +29,11 @@ For most of the cases, we advise you also to make a new branch before you start 
 
 Once your work is done, make sure to add them to the git index so that they are ready to be committed. 
 
-`git add [path_to_file]`
-
-<p># Or use a dot if you want to commit all the files you have modified.</p>
-
-`git add .`
+```
+git add [path_to_file]
+# Or use a dot if you want to commit all the files you have modified.
+git add .
+```
 
 You could also double check your codes before they are committed by diff.
 
@@ -38,11 +41,11 @@ You could also double check your codes before they are committed by diff.
 
 Make a commit. It will open an editor for you to add comments. 
 
-`git commit`
-
-<p># Or with the -a option if you want to skip 'git add' and 'git diff', and commit all of your modified files.</p>
-
-`git commit -a`
+```
+git commit
+# Or with the -a option if you want to skip 'git add' and 'git diff', and commit all of your modified files.
+git commit -a
+```
 
 The next step is to push your commit to your github repo.  The code below would push your commit to the branch you point out in your github repo. 
 
@@ -63,25 +66,28 @@ We will merge your patch into Voldemort when code review is done.
 
 Git will open an editor and you can see all of your commits. By replacing the 'pick' in front of each commit to 'squash' allows you merge the current commit to its previous one. (**Notice**: don't 'squash' all of your 'pick', since it will revert your code.) 
 
-`pick 5e598b7 commit 2`<br />
-`pick eb9a4f0 commit 3`<br />
-`# Rebase 33f90cc..eb9a4f0 onto 33f90cc (2 command(s))`<br />
-`#`<br />
-`# Commands:`<br />
-`# p, pick = use commit`<br />
-`# r, reword = use commit, but edit the commit message`<br />
-`# e, edit = use commit, but stop for amending`<br />
-`# s, squash = use commit, but meld into previous commit`<br />
-`# f, fixup = like "squash", but discard this commit's log message`<br />
-`# x, exec = run command (the rest of the line) using shell`<br />
-`#`<br />
-`# These lines can be re-ordered; they are executed from top to bottom.`<br />
-`#`<br />
-`# If you remove a line here THAT COMMIT WILL BE LOST.`<br />
-`#`<br />
-`# However, if you remove everything, the rebase will be aborted.`<br />
-`#`<br />
-`# Note that empty commits are commented out`<br />
+```
+
+pick 5e598b7 commit 2
+pick eb9a4f0 commit 3
+# Rebase 33f90cc..eb9a4f0 onto 33f90cc (2 command(s))
+#
+# Commands:
+# p, pick = use commit
+# r, reword = use commit, but edit the commit message
+# e, edit = use commit, but stop for amending
+# s, squash = use commit, but meld into previous commit
+# f, fixup = like "squash", but discard this commit's log message
+# x, exec = run command (the rest of the line) using shell
+#
+# These lines can be re-ordered; they are executed from top to bottom.
+#
+# If you remove a line here THAT COMMIT WILL BE LOST.
+#
+# However, if you remove everything, the rebase will be aborted.
+#
+# Note that empty commits are commented out
+```
 
 You should then amend your commit message so that it's not a jumbled bunch of incremental changes. This can be achieved by amending your last commit, which will open a text editor where you will have the opportunity to edit the commit message.
 
