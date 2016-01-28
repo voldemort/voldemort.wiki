@@ -25,9 +25,10 @@ For most of the cases, we advise you also to make a new branch before you start 
 `git checkout -b bug-fix-branch`
 
 Once your work is done, make sure to add them to the git index so that they are ready to be committed. 
+
 `git add [path_to_file]`
 
-Or use a dot if you want to commit all the files you have modified.
+<p># Or use a dot if you want to commit all the files you have modified.</p>
 
 `git add .`
 
@@ -39,7 +40,7 @@ Make a commit. It will open an editor for you to add comments.
 
 `git commit`
 
-Or with the -a option if you want to skip 'git add' and 'git diff', and commit all of your modified files.
+<p># Or with the -a option if you want to skip 'git add' and 'git diff', and commit all of your modified files.</p>
 
 `git commit -a`
 
@@ -90,5 +91,4 @@ In order to write a good commit message, please follow the following guidelines:
   1. Your first line should be short. This is so that it fits in the GitHub's UI without being truncated.<br />
   2. On the second and subsequent lines, describe the problem that this commit intends to solve, and how the commit solves that problem.<br />
   3. Keep your line lengths short so that, again, the formatting looks good when browsing commits on GitHub.<br /> 
-
 
