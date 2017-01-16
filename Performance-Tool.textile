@@ -222,9 +222,9 @@ for(int threads = 10; threads <= 100; threads += 10) {
 
     long benchmarkRunTime = benchmark.runTests(true);
     HashMap<String, Results> resultsMap = Metrics.getInstance().getResults();
-    if(resultsMap.containsKey(VoldemortWrapper.READS_STRING)) {
-	Results result = resultsMap.get(VoldemortWrapper.READS_STRING);
-	outputStream.println(VoldemortWrapper.READS_STRING + "\t" + String.valueOf(threads)
+    if(resultsMap.containsKey(VoldemortWrapper.Operations.Read.getOpString())) {
+	Results result = resultsMap.get(VoldemortWrapper.Operations.Read.getOpString());
+	outputStream.println(VoldemortWrapper.Operations.Read.getOpString() + "\t" + String.valueOf(threads)
 			     + "\t" + result.medianLatency);
     }    
 } 
